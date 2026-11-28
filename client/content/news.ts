@@ -1,4 +1,6 @@
 import type { Lang } from "@/i18n/detect";
+import { announcements } from "./editable";
+import { photoFile } from "./photos";
 
 export interface NewsItem {
   /** ISO date, e.g. "2026-09-06" */
@@ -25,18 +27,21 @@ const generated = import.meta.glob<NewsItem[]>("./news.generated.json", {
 });
 const fromFacebook: NewsItem[] = Object.values(generated)[0] ?? [];
 
+/** Text without surrounding spaces; an empty field counts as missing. */
+const filled = (value?: string) => value?.trim() || undefined;
+
 /**
- * News added by hand (optional), e.g. an announcement that isn't on Facebook.
- *
- * {
- *   date: "2026-09-06",
- *   title: { ru: "Начало учебного года", en: "The school year starts" },
- *   text: { ru: "Ждём всех в субботу…", en: "See you all on Saturday…" },
- *   image: "/news/2026-09-06.webp", // optional, put the file in /public/news/
- *   link: "https://www.facebook.com/…", // optional
- * },
+ * Announcements added in Pages CMS («Объявления», content/announcements.json),
+ * e.g. news that isn't on Facebook. A text missing in English is shown in
+ * Russian on the English page, marked as Russian for screen readers.
  */
-const manualNews: NewsItem[] = [];
+const manualNews: NewsItem[] = announcements.items.map((item) => ({
+  date: item.date,
+  title: { ru: filled(item.title.ru), en: filled(item.title.en) },
+  text: { ru: filled(item.text.ru), en: filled(item.text.en) },
+  ...(item.photo ? { image: photoFile(item.photo).src } : {}),
+  ...(filled(item.link) ? { link: filled(item.link) } : {}),
+}));
 
 /** Newest first, at most 6 cards. */
 export const news: NewsItem[] = [...manualNews, ...fromFacebook]

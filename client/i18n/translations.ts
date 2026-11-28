@@ -1,14 +1,31 @@
 /**
- * Every visible text of the site in Russian and English.
- * `Dictionary` describes the shape; TypeScript reports a missing or extra
- * text in either language, so the two versions can't drift apart.
- * List items are keyed by id (not by position), so each component can attach
- * the right icon to the right text.
+ * Every visible text of the site in Russian and English, from two sources:
+ * - texts that belong to the design (menus, buttons, section headings,
+ *   screen-reader labels) are written below, per language;
+ * - texts the school edits in Pages CMS (headline, facts, cards, reviews,
+ *   library note, search snippet) come from content/*.json through
+ *   client/content/editable.ts, in Russian until an English text is added.
+ *
+ * `Dictionary` is the merged shape every component reads. TypeScript reports
+ * a design text missing in either language, so the versions can't drift apart.
  */
 import type { Lang } from "./detect";
+import {
+  hero,
+  levels,
+  localize,
+  programs,
+  reviews,
+  site,
+  whyUs,
+  type CardContent,
+  type FactContent,
+  type Localized,
+} from "@/content/editable";
 
-/** A card with a title and a short text (icons are added by the component). */
+/** A card with an icon name (client/lib/icons.ts), a title and a short text. */
 export interface Card {
+  icon: string;
   title: string;
   text: string;
 }
@@ -19,9 +36,13 @@ export interface Fact {
   label: string;
 }
 
-export interface Level extends Card {
+export interface Level {
   /** Short badge: "1", "2", "3", "РКИ"/"RFL". */
   badge: string;
+  title: string;
+  text: string;
+  /** Badge colour: "orange" or "teal". */
+  tone: string;
 }
 
 export interface Review {
@@ -29,16 +50,9 @@ export interface Review {
   review: string;
 }
 
-export type FeatureId =
-  "teachers" | "individual" | "creative" | "talents" | "atmosphere";
-export type DirectionId =
-  "language" | "theatre" | "discovery" | "books" | "teens";
-export type LevelId = "first" | "speak" | "masters" | "rfl";
-
-export interface Dictionary {
+/** Texts that belong to the design, written below for each language. */
+interface UiTexts {
   meta: {
-    title: string;
-    description: string;
     ogLocale: string;
     siteName: string;
     /** Describes /og-image.jpg, the picture shown when the link is shared. */
@@ -59,29 +73,18 @@ export interface Dictionary {
     navLabel: string;
     nav: { directions: string; levels: string; news: string; contact: string };
   };
-  hero: {
-    kicker: string;
-    title: string;
-    lead: string;
-    cta: string;
-    photoAlt: string;
-    /** The fourth fact's label is the street address from content/school.ts. */
-    facts: { schedule: Fact; ages: Fact; levels: Fact; area: string };
-  };
-  whyUs: { heading: string; intro: string; items: Record<FeatureId, Card> };
+  hero: { cta: string };
+  whyUs: { heading: string; intro: string };
   directions: {
     heading: string;
-    items: Record<DirectionId, Card>;
     library: {
-      title: string;
-      text: string;
       signIn: string;
       register: string;
       /** Pre-filled WhatsApp message sent by the "Register" button. */
       registerMessage: string;
     };
   };
-  levels: { heading: string; intro: string; items: Record<LevelId, Level> };
+  levels: { heading: string; intro: string };
   gallery: { heading: string; intro: string; prev: string; next: string };
   news: {
     heading: string;
@@ -97,7 +100,6 @@ export interface Dictionary {
     /** Shown when the reviews are translations. */
     note?: string;
     googleLink: string;
-    items: Review[];
   };
   contact: {
     heading: string;
@@ -111,12 +113,32 @@ export interface Dictionary {
   notFound: { title: string; back: string };
 }
 
-const ru: Dictionary = {
+/** Everything a component can read: the design texts plus the content. */
+export interface Dictionary extends Omit<
+  UiTexts,
+  "meta" | "hero" | "whyUs" | "directions" | "levels" | "reviews"
+> {
+  meta: UiTexts["meta"] & { title: string; description: string };
+  hero: UiTexts["hero"] & {
+    kicker: string;
+    title: string;
+    lead: string;
+    photoAlt: string;
+    /** The fourth fact's label is the street address from content/school.ts. */
+    facts: { schedule: Fact; ages: Fact; levels: Fact; area: string };
+  };
+  whyUs: UiTexts["whyUs"] & { items: Card[] };
+  directions: {
+    heading: string;
+    items: Card[];
+    library: UiTexts["directions"]["library"] & { title: string; text: string };
+  };
+  levels: UiTexts["levels"] & { items: Level[] };
+  reviews: UiTexts["reviews"] & { items: Review[] };
+}
+
+const ru: UiTexts = {
   meta: {
-    title:
-      "Колибри (Kolibri) — школа русского языка в Калгари для детей и взрослых",
-    description:
-      "Школа «Колибри» в Калгари: русский язык для детей от 4,5 до 18 лет, РКИ для детей и взрослых, театр, музыка и библиотека. Запишитесь на пробный урок!",
     ogLocale: "ru_RU",
     siteName: "Школа «Колибри»",
     ogImageAlt: "Ученики школы «Колибри» на сцене во время концерта",
@@ -142,76 +164,15 @@ const ru: Dictionary = {
       contact: "Контакты",
     },
   },
-  hero: {
-    kicker: "Русская школа для детей в Калгари",
-    title: "Русский язык, театр и музыка для детей",
-    lead: "Учим говорить, читать и писать по-русски через игры, сцену и книги. Группы по уровню и возрасту — от первых слов до сочинений и дебатов.",
-    cta: "Записаться на пробный урок",
-    photoAlt: "Ученики «Колибри» на сцене во время школьного концерта",
-    facts: {
-      schedule: {
-        value: "По субботам 9:00–16:00",
-        label: "По будням — вечерние занятия",
-      },
-      ages: { value: "4,5–18 лет", label: "Дети; РКИ — для любого возраста" },
-      levels: { value: "4 уровня", label: "От «Первых шагов» до РКИ" },
-      area: "Calgary SE",
-    },
-  },
+  hero: { cta: "Записаться на пробный урок" },
   whyUs: {
     heading: "Почему родители выбирают «Колибри»",
     intro:
       "Русский язык здесь — не скучная обязанность, а часть живой и дружной жизни.",
-    items: {
-      teachers: {
-        title: "Опытные преподаватели",
-        text: "Профессионалы с многолетним опытом, влюблённые в русский язык и культуру.",
-      },
-      individual: {
-        title: "Индивидуальный подход",
-        text: "Учитываем уровень, возраст и интересы каждого ребёнка.",
-      },
-      creative: {
-        title: "Креативные методики",
-        text: "Игры, проекты, театр и кино — учимся через творчество и живое общение.",
-      },
-      talents: {
-        title: "Развитие талантов",
-        text: "Концерты, выступления и проекты помогают детям раскрыться.",
-      },
-      atmosphere: {
-        title: "Дружелюбная атмосфера",
-        text: "Семейная обстановка: каждый ребёнок — часть большой команды.",
-      },
-    },
   },
   directions: {
     heading: "Направления школы",
-    items: {
-      language: {
-        title: "Русский язык и литература",
-        text: "Образовательные программы для детей и подростков от 4,5 до 18 лет.",
-      },
-      theatre: {
-        title: "Творчество и театр",
-        text: "Театральные занятия, сценические постановки, концерты и творческие проекты.",
-      },
-      discovery: {
-        title: "Учимся через открытия",
-        text: "Детективные квесты, интерактивные занятия и исследовательские проекты.",
-      },
-      books: {
-        title: "Мир книг",
-        text: "Собственная школьная библиотека, книжные клубы, литературные курсы и поэтические вечера.",
-      },
-      teens: {
-        title: "Территория подростков",
-        text: "Общение, совместные проекты, дискуссии и новые друзья.",
-      },
-    },
     library: {
-      title: "Школьная библиотека",
-      text: "Каталог школьной библиотеки доступен зарегистрированным пользователям. Войдите в свой аккаунт или зарегистрируйтесь, чтобы ознакомиться с нашей коллекцией книг.",
       signIn: "Войти в каталог",
       register: "Зарегистрироваться",
       registerMessage:
@@ -222,28 +183,6 @@ const ru: Dictionary = {
     heading: "Уровни классов",
     intro:
       "Группы по уровню и возрасту: каждому комфортно и легко сделать шаг вперёд.",
-    items: {
-      first: {
-        badge: "1",
-        title: "Первые шаги",
-        text: "Буквы, звуки, первые слова — через игры, сказки и песни.",
-      },
-      speak: {
-        badge: "2",
-        title: "Я говорю и пишу",
-        text: "Говорят по-русски, подтягивают грамматику, чтение и письмо.",
-      },
-      masters: {
-        badge: "3",
-        title: "Мастера слова",
-        text: "Литература, сочинения, дебаты, концерты и спектакли.",
-      },
-      rfl: {
-        badge: "РКИ",
-        title: "Русский как иностранный",
-        text: "Для детей и взрослых, которые не говорят по-русски, без ограничений по возрасту. Упор на разговор и понимание на слух.",
-      },
-    },
   },
   gallery: {
     heading: "Жизнь школы",
@@ -262,32 +201,6 @@ const ru: Dictionary = {
   reviews: {
     heading: "Что говорят родители",
     googleLink: "Все отзывы о нас в Google",
-    items: [
-      {
-        name: "Larisa Kolesnikova",
-        review:
-          "Прекрасная школа. Ребенку очень нравится, ждет субботу с нетерпением. Преподаватели замечательные, живут своей работой, поэтому и детям интересно.",
-      },
-      {
-        name: "Oksana Kutsenko",
-        review:
-          "Замечательная школа! Дочка ходит в эту школу уже 4 года. В школе много направлений, это не только русский язык, но и развитие речи, музыка и многое другое. Очень рекомендую школу!",
-      },
-      {
-        name: "Tatiana Belogubets",
-        review:
-          "Спасибо за вклад поддержания русской речи и закрепления в наших детях традиций славянских стран. Мой сын всегда с радостью посещает субботние занятия.",
-      },
-      {
-        name: "Алла Колядова",
-        review:
-          "Спасибо, Светлана, что благодаря Вашей активности, у нас появился еще один приятный бонус! Тем более, связанный с книгами! Не сомневаемся, что Вам удастся, как обычно, пополнить библиотеку интересными экземплярами!",
-      },
-      {
-        name: "Jyldyz Oskoeva",
-        review: "Дети ходят с удовольствием! Отличная школа!",
-      },
-    ],
   },
   contact: {
     heading: "Приходите на пробный урок",
@@ -307,11 +220,8 @@ const ru: Dictionary = {
   },
 };
 
-const en: Dictionary = {
+const en: UiTexts = {
   meta: {
-    title: "Kolibri — Russian Language School in Calgary for Kids and Adults",
-    description:
-      "Kolibri School in Calgary, AB: Russian classes for kids aged 4.5 to 18, Russian as a foreign language for children and adults, plus theatre, music and a library. Book a trial lesson!",
     ogLocale: "en_CA",
     siteName: "Kolibri School",
     ogImageAlt: "Kolibri students on stage at a school concert",
@@ -337,76 +247,15 @@ const en: Dictionary = {
       contact: "Contact",
     },
   },
-  hero: {
-    kicker: "Russian school for kids in Calgary",
-    title: "Russian language, theatre and music for kids",
-    lead: "We teach children to speak, read and write Russian through games, the stage and books. Groups by level and age, from first words to essays and debates.",
-    cta: "Book a trial lesson",
-    photoAlt: "Kolibri students on stage at a school concert",
-    facts: {
-      schedule: {
-        value: "Saturdays 9 a.m.–4 p.m.",
-        label: "Plus weekday evening classes",
-      },
-      ages: { value: "Ages 4.5–18", label: "Children; adults welcome in RFL" },
-      levels: { value: "4 levels", label: "From “First steps” to RFL" },
-      area: "Calgary SE",
-    },
-  },
+  hero: { cta: "Book a trial lesson" },
   whyUs: {
     heading: "Why parents choose Kolibri",
     intro:
       "Here Russian isn't a chore: it's part of a lively, friendly community.",
-    items: {
-      teachers: {
-        title: "Experienced teachers",
-        text: "Professionals with many years of experience who love the Russian language and culture.",
-      },
-      individual: {
-        title: "Individual approach",
-        text: "We take each child's level, age and interests into account.",
-      },
-      creative: {
-        title: "Creative methods",
-        text: "Games, projects, theatre and film: learning through creativity and real conversation.",
-      },
-      talents: {
-        title: "Growing talents",
-        text: "Concerts, performances and projects help children open up.",
-      },
-      atmosphere: {
-        title: "Friendly atmosphere",
-        text: "A family feel: every child is part of a big team.",
-      },
-    },
   },
   directions: {
     heading: "Our programs",
-    items: {
-      language: {
-        title: "Russian Language & Literature",
-        text: "Programs for children and teens aged 4.5 to 18.",
-      },
-      theatre: {
-        title: "Creativity & Theatre",
-        text: "Drama classes, stage productions, concerts and creative projects.",
-      },
-      discovery: {
-        title: "Learning Through Discovery",
-        text: "Detective quests, hands-on lessons and research projects.",
-      },
-      books: {
-        title: "The World of Books",
-        text: "Our own school library, book clubs, literature courses and poetry evenings.",
-      },
-      teens: {
-        title: "Teen Space",
-        text: "Friendship, group projects, discussions and new friends.",
-      },
-    },
     library: {
-      title: "School library",
-      text: "The school library catalog is open to registered readers. Sign in or register to browse our collection.",
       signIn: "Sign in to the catalog",
       register: "Register",
       registerMessage:
@@ -417,28 +266,6 @@ const en: Dictionary = {
     heading: "Class levels",
     intro:
       "Groups by level and age, so everyone is comfortable and can easily take the next step.",
-    items: {
-      first: {
-        badge: "1",
-        title: "First steps",
-        text: "Letters, sounds and first words through games, fairy tales and songs.",
-      },
-      speak: {
-        badge: "2",
-        title: "I speak and write",
-        text: "Children who speak Russian improve their grammar, reading and writing.",
-      },
-      masters: {
-        badge: "3",
-        title: "Masters of words",
-        text: "Literature, essays, debates, concerts and plays.",
-      },
-      rfl: {
-        badge: "RFL",
-        title: "Russian as a foreign language",
-        text: "For children and adults who don't speak Russian, at any age. A focus on speaking and listening.",
-      },
-    },
   },
   gallery: {
     heading: "School life",
@@ -459,32 +286,6 @@ const en: Dictionary = {
     heading: "What parents say",
     note: "Translated from Russian",
     googleLink: "All our reviews on Google",
-    items: [
-      {
-        name: "Larisa Kolesnikova",
-        review:
-          "A wonderful school. My child loves it and can't wait for Saturday. The teachers are amazing and truly live their work, which is why the kids find it so interesting.",
-      },
-      {
-        name: "Oksana Kutsenko",
-        review:
-          "A wonderful school! My daughter has been going here for 4 years. It offers much more than Russian: speech development, music and a lot more. Highly recommend!",
-      },
-      {
-        name: "Tatiana Belogubets",
-        review:
-          "Thank you for helping keep Russian alive in our children and for passing on the traditions of Slavic countries. My son always looks forward to the Saturday classes.",
-      },
-      {
-        name: "Alla Kolyadova",
-        review:
-          "Thank you, Svetlana! Thanks to your energy we have one more lovely bonus, and it's about books! We have no doubt you'll fill the library with great titles, as always!",
-      },
-      {
-        name: "Jyldyz Oskoeva",
-        review: "The kids love going! A great school!",
-      },
-    ],
   },
   contact: {
     heading: "Come for a trial lesson",
@@ -504,4 +305,69 @@ const en: Dictionary = {
   },
 };
 
-export const dictionaries: Record<Lang, Dictionary> = { ru, en };
+/** The design texts of one language with the editable content filled in. */
+function withContent(lang: Lang, ui: UiTexts): Dictionary {
+  const text = (value: Localized) => localize(value, lang);
+  const card = (c: CardContent): Card => ({
+    icon: c.icon,
+    title: text(c.title),
+    text: text(c.text),
+  });
+  const fact = (f: FactContent): Fact => ({
+    value: text(f.value),
+    label: text(f.label),
+  });
+
+  return {
+    ...ui,
+    meta: {
+      ...ui.meta,
+      title: text(site.seo.title),
+      description: text(site.seo.description),
+    },
+    hero: {
+      ...ui.hero,
+      kicker: text(hero.kicker),
+      title: text(hero.title),
+      lead: text(hero.lead),
+      photoAlt: text(hero.photoAlt),
+      facts: {
+        schedule: fact(hero.facts.schedule),
+        ages: fact(hero.facts.ages),
+        levels: fact(hero.facts.levels),
+        area: text(hero.facts.area),
+      },
+    },
+    whyUs: { ...ui.whyUs, items: whyUs.items.map(card) },
+    directions: {
+      heading: ui.directions.heading,
+      items: programs.items.map(card),
+      library: {
+        ...ui.directions.library,
+        title: text(programs.library.title),
+        text: text(programs.library.text),
+      },
+    },
+    levels: {
+      ...ui.levels,
+      items: levels.items.map((level) => ({
+        badge: text(level.badge),
+        title: text(level.title),
+        text: text(level.text),
+        tone: level.tone,
+      })),
+    },
+    reviews: {
+      ...ui.reviews,
+      items: reviews.items.map((r) => ({
+        name: text(r.name),
+        review: text(r.review),
+      })),
+    },
+  };
+}
+
+export const dictionaries: Record<Lang, Dictionary> = {
+  ru: withContent("ru", ru),
+  en: withContent("en", en),
+};

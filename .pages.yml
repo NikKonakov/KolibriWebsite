@@ -1,0 +1,447 @@
+# Pages CMS (https://pagescms.org): the forms the school uses to edit the
+# site at app.pagescms.org. Each entry edits one file in content/; saving
+# commits it to GitHub, and Vercel rebuilds the site.
+#
+# The build checks every file first (scripts/check-content.mjs). Keep the
+# maxlength values here in step with the limits in scripts/lib/content.mjs,
+# and the icon list with ICON_NAMES there (a test checks the icons).
+
+media:
+  - name: photos
+    label: Фото
+    input: content/photos
+    output: /photos
+    extensions: [jpg, jpeg, png, webp]
+    rename: safe
+
+settings:
+  content:
+    # Keep any value the forms below don't show when a file is saved.
+    merge: true
+
+# Texts in two languages, by size. English may stay empty: the English page
+# then shows the Russian text until a translation is added.
+components:
+  line40:
+    type: object
+    fields:
+      - {
+          name: ru,
+          label: Русский,
+          type: string,
+          required: true,
+          options: { maxlength: 40 },
+        }
+      - {
+          name: en,
+          label: English,
+          type: string,
+          description: "Можно оставить пустым.",
+          options: { maxlength: 40 },
+        }
+  line60:
+    type: object
+    fields:
+      - {
+          name: ru,
+          label: Русский,
+          type: string,
+          required: true,
+          options: { maxlength: 60 },
+        }
+      - {
+          name: en,
+          label: English,
+          type: string,
+          description: "Можно оставить пустым.",
+          options: { maxlength: 60 },
+        }
+  line100:
+    type: object
+    fields:
+      - {
+          name: ru,
+          label: Русский,
+          type: string,
+          required: true,
+          options: { maxlength: 100 },
+        }
+      - {
+          name: en,
+          label: English,
+          type: string,
+          description: "Можно оставить пустым.",
+          options: { maxlength: 100 },
+        }
+  line150:
+    type: object
+    fields:
+      - {
+          name: ru,
+          label: Русский,
+          type: string,
+          required: true,
+          options: { maxlength: 150 },
+        }
+      - {
+          name: en,
+          label: English,
+          type: string,
+          description: "Можно оставить пустым.",
+          options: { maxlength: 150 },
+        }
+  badge:
+    type: object
+    fields:
+      - {
+          name: ru,
+          label: Русский,
+          type: string,
+          required: true,
+          options: { maxlength: 4 },
+        }
+      - {
+          name: en,
+          label: English,
+          type: string,
+          description: "Можно оставить пустым.",
+          options: { maxlength: 4 },
+        }
+  para300:
+    type: object
+    fields:
+      - {
+          name: ru,
+          label: Русский,
+          type: text,
+          required: true,
+          options: { maxlength: 300 },
+        }
+      - {
+          name: en,
+          label: English,
+          type: text,
+          description: "Можно оставить пустым.",
+          options: { maxlength: 300 },
+        }
+  para600:
+    type: object
+    fields:
+      - {
+          name: ru,
+          label: Русский,
+          type: text,
+          required: true,
+          options: { maxlength: 600 },
+        }
+      - {
+          name: en,
+          label: English,
+          type: text,
+          description: "Можно оставить пустым.",
+          options: { maxlength: 600 },
+        }
+  icon:
+    type: select
+    label: Значок
+    required: true
+    options:
+      values:
+        - { name: book-open, label: Открытая книга }
+        - { name: drama, label: Театральные маски }
+        - { name: search, label: Лупа }
+        - { name: library-big, label: Книжная полка }
+        - { name: users, label: Группа людей }
+        - { name: graduation-cap, label: Шапка выпускника }
+        - { name: user, label: Человек }
+        - { name: lightbulb, label: Лампочка }
+        - { name: star, label: Звезда }
+        - { name: heart, label: Сердце }
+        - { name: music, label: Нота }
+        - { name: palette, label: Палитра }
+        - { name: globe, label: Глобус }
+        - { name: pencil, label: Карандаш }
+  photo:
+    type: image
+    label: Фото
+    required: true
+    options: { media: photos }
+  link:
+    type: string
+    pattern:
+      regex: "^(https://.*)?$"
+      message: "Ссылка должна начинаться с https://"
+
+content:
+  - name: hero
+    label: Главный экран
+    type: file
+    path: content/hero.json
+    format: json
+    operations: { delete: false }
+    fields:
+      - { name: kicker, label: Надпись над заголовком, component: line60 }
+      - { name: title, label: Заголовок, component: line100 }
+      - { name: lead, label: Текст под заголовком, component: para300 }
+      - { name: photo, label: Фото рядом с заголовком, component: photo }
+      - {
+          name: photoAlt,
+          label: "Что на фото (читают незрячие и Google)",
+          component: line150,
+        }
+      - name: facts
+        label: Четыре факта под заголовком
+        type: object
+        fields:
+          - name: schedule
+            label: Расписание
+            type: object
+            fields:
+              - { name: value, label: Крупный текст, component: line40 }
+              - { name: label, label: Пояснение, component: line60 }
+          - name: ages
+            label: Возраст
+            type: object
+            fields:
+              - { name: value, label: Крупный текст, component: line40 }
+              - { name: label, label: Пояснение, component: line60 }
+          - name: levels
+            label: Уровни
+            type: object
+            fields:
+              - { name: value, label: Крупный текст, component: line40 }
+              - { name: label, label: Пояснение, component: line60 }
+          - name: area
+            label: "Район (под ним сайт пишет адрес из «Контакты и ссылки»)"
+            component: line40
+
+  - name: programs
+    label: Направления и библиотека
+    type: file
+    path: content/programs.json
+    format: json
+    operations: { delete: false }
+    fields:
+      - name: items
+        label: Направления
+        type: object
+        list: { min: 1, max: 8, collapsible: true }
+        fields:
+          - { name: icon, component: icon }
+          - { name: title, label: Название, component: line60 }
+          - { name: text, label: Описание, component: para300 }
+      - name: library
+        label: Библиотека
+        type: object
+        fields:
+          - { name: title, label: Заголовок, component: line60 }
+          - { name: text, label: Текст, component: para600 }
+
+  - name: why-us
+    label: Почему выбирают нас
+    type: file
+    path: content/why-us.json
+    format: json
+    operations: { delete: false }
+    fields:
+      - name: items
+        label: Причины
+        type: object
+        list: { min: 1, max: 8, collapsible: true }
+        fields:
+          - { name: icon, component: icon }
+          - { name: title, label: Заголовок, component: line40 }
+          - { name: text, label: Текст, component: para300 }
+
+  - name: levels
+    label: Уровни классов
+    type: file
+    path: content/levels.json
+    format: json
+    operations: { delete: false }
+    fields:
+      - name: items
+        label: Уровни
+        type: object
+        list: { min: 1, max: 6, collapsible: true }
+        fields:
+          - {
+              name: badge,
+              label: "Значок в кружке (1–4 символа)",
+              component: badge,
+            }
+          - { name: title, label: Название, component: line60 }
+          - { name: text, label: Описание, component: para300 }
+          - name: tone
+            label: Цвет значка
+            type: select
+            required: true
+            options:
+              values:
+                - { name: orange, label: Оранжевый }
+                - { name: teal, label: Бирюзовый }
+
+  - name: gallery
+    label: Фотогалерея
+    type: file
+    path: content/gallery.json
+    format: json
+    operations: { delete: false }
+    fields:
+      - name: items
+        label: Фото
+        description: "Порядок здесь — порядок на сайте. Фото уменьшаются и очищаются от данных о месте съёмки автоматически."
+        type: object
+        list: { min: 1, max: 40, collapsible: true }
+        fields:
+          - { name: photo, component: photo }
+          - {
+              name: alt,
+              label: "Что на фото (читают незрячие и Google)",
+              component: line150,
+            }
+
+  - name: announcements
+    label: Объявления
+    type: file
+    path: content/announcements.json
+    format: json
+    operations: { delete: false }
+    fields:
+      - name: items
+        label: Объявления
+        description: "Новости, которых нет в Facebook. Посты из Facebook появляются на сайте сами."
+        type: object
+        list: { max: 10, collapsible: true }
+        fields:
+          - name: date
+            label: Дата
+            type: date
+            required: true
+            options: { format: yyyy-MM-dd }
+          - { name: title, label: Заголовок, component: line100 }
+          - { name: text, label: Текст, component: para600 }
+          - {
+              name: photo,
+              label: Фото (по желанию),
+              component: photo,
+              required: false,
+            }
+          - { name: link, label: Ссылка (по желанию), component: link }
+
+  - name: reviews
+    label: Отзывы родителей
+    type: file
+    path: content/reviews.json
+    format: json
+    operations: { delete: false }
+    fields:
+      - name: items
+        label: Отзывы
+        type: object
+        list: { max: 12, collapsible: true }
+        fields:
+          - { name: name, label: Имя, component: line60 }
+          - { name: review, label: Отзыв, component: para600 }
+
+  - name: site
+    label: Контакты и ссылки
+    type: file
+    path: content/site.json
+    format: json
+    operations: { delete: false }
+    fields:
+      - name: phone
+        label: Телефон
+        description: "С кодом страны, например +1 (403) 614-0284"
+        type: string
+        required: true
+        pattern:
+          regex: "^[+0-9 ().-]{10,30}$"
+          message: "Только цифры, пробелы и знаки + ( ) -"
+      - name: whatsapp
+        label: Номер WhatsApp
+        description: "Обычно тот же, что и телефон"
+        type: string
+        required: true
+        pattern:
+          regex: "^[+0-9 ().-]{10,30}$"
+          message: "Только цифры, пробелы и знаки + ( ) -"
+      - name: email
+        label: Email
+        type: string
+        required: true
+        pattern:
+          regex: "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"
+          message: "Например name@example.com"
+      - name: address
+        label: Адрес
+        type: object
+        fields:
+          - {
+              name: street,
+              label: Улица и дом,
+              type: string,
+              required: true,
+              options: { maxlength: 80 },
+            }
+          - {
+              name: unit,
+              label: Офис и этаж,
+              type: string,
+              options: { maxlength: 80 },
+            }
+          - {
+              name: city,
+              label: Город,
+              type: string,
+              required: true,
+              options: { maxlength: 60 },
+            }
+          - {
+              name: region,
+              label: Провинция,
+              type: string,
+              required: true,
+              options: { maxlength: 30 },
+            }
+          - {
+              name: postalCode,
+              label: Почтовый индекс,
+              type: string,
+              required: true,
+              options: { maxlength: 12 },
+            }
+      - name: links
+        label: Ссылки
+        type: object
+        fields:
+          - {
+              name: facebook,
+              label: Страница в Facebook,
+              component: link,
+              required: true,
+            }
+          - {
+              name: instagram,
+              label: "Instagram (пусто — ссылка не показывается)",
+              component: link,
+            }
+          - {
+              name: google,
+              label: Профиль в Google (карта и отзывы),
+              component: link,
+              required: true,
+            }
+          - {
+              name: library,
+              label: Каталог библиотеки (Libib),
+              component: link,
+              required: true,
+            }
+      - name: seo
+        label: Как сайт выглядит в поиске Google
+        type: object
+        fields:
+          - { name: title, label: Заголовок в поиске, component: line100 }
+          - { name: description, label: Описание в поиске, component: para300 }

@@ -1,0 +1,157 @@
+/**
+ * Build step 2 of 6 (see "build" in package.json): prepares every photo in
+ * content/photos/ for the web.
+ *
+ * For each photo it writes, into public/photos/:
+ * - <name>.webp: at most 1600 px on the longest side, turned upright;
+ * - <name>-thumb.webp: a 600×600 square for the gallery grid. A hand-made
+ *   square in content/thumbs/<name>.webp is used when there is one; otherwise
+ *   the crop centres on the most interesting part of the photo (usually faces).
+ *
+ * Both files carry no metadata: phone photos store the GPS location where
+ * they were taken, and photos of children must never publish it.
+ *
+ * It also writes client/content/photos.generated.json (sizes and paths), which
+ * the site reads to show each photo. Files that are already web-ready are
+ * copied unchanged; files already processed in an earlier run are skipped.
+ * A photo that can't be read stops the build, so a broken upload never
+ * replaces the live site.
+ */
+import fs from "node:fs/promises";
+import path from "node:path";
+import sharp from "sharp";
+import {
+  MAX_SIZE,
+  THUMB_SIZE,
+  baseName,
+  isPhotoFile,
+  isReadyToServe,
+  outputPaths,
+  PHOTO_URL,
+} from "./lib/photos.mjs";
+
+const ROOT = path.resolve(import.meta.dirname, "..");
+const SOURCE_DIR = path.join(ROOT, "content/photos");
+const THUMB_DIR = path.join(ROOT, "content/thumbs");
+const OUT_DIR = path.join(ROOT, "public/photos");
+const MANIFEST = path.join(ROOT, "client/content/photos.generated.json");
+
+/** Bigger uploads are refused: no phone photo comes close to this. */
+const MAX_INPUT_BYTES = 40 * 1024 * 1024;
+
+/** Modification time of a file in ms, or 0 when it doesn't exist. */
+async function modifiedAt(file) {
+  try {
+    return (await fs.stat(file)).mtimeMs;
+  } catch {
+    return 0;
+  }
+}
+
+/** Writes the full-size web version of one photo. */
+async function writeFullSize(source, target) {
+  const meta = await sharp(source).metadata();
+  if (isReadyToServe(meta)) {
+    await fs.copyFile(source, target);
+    return;
+  }
+  // rotate() with no angle turns the photo upright using its EXIF data;
+  // the output keeps no metadata, because sharp drops it unless asked.
+  await sharp(source)
+    .rotate()
+    .resize({
+      width: MAX_SIZE,
+      height: MAX_SIZE,
+      fit: "inside",
+      withoutEnlargement: true,
+    })
+    .webp({ quality: 80 })
+    .toFile(target);
+}
+
+/** Writes the square thumbnail: the hand-made one, or an automatic crop. */
+async function writeThumbnail(source, handMade, target) {
+  if (await modifiedAt(handMade)) {
+    const meta = await sharp(handMade).metadata();
+    const square = meta.width === THUMB_SIZE && meta.height === THUMB_SIZE;
+    if (square && isReadyToServe(meta)) {
+      await fs.copyFile(handMade, target);
+    } else {
+      await sharp(handMade)
+        .rotate()
+        .resize(THUMB_SIZE, THUMB_SIZE, { fit: "cover" })
+        .webp({ quality: 80 })
+        .toFile(target);
+    }
+    return;
+  }
+  await sharp(source)
+    .rotate()
+    .resize(THUMB_SIZE, THUMB_SIZE, {
+      fit: "cover",
+      position: sharp.strategy.attention,
+    })
+    .webp({ quality: 78 })
+    .toFile(target);
+}
+
+/**
+ * Processes one photo (unless its outputs are newer than its sources) and
+ * returns its manifest entry: public paths and the full-size dimensions.
+ */
+async function processPhoto(file) {
+  const source = path.join(SOURCE_DIR, file);
+  const handMade = path.join(THUMB_DIR, `${baseName(file)}.webp`);
+  const { src, thumb } = outputPaths(file);
+  const fullTarget = path.join(OUT_DIR, path.basename(src));
+  const thumbTarget = path.join(OUT_DIR, path.basename(thumb));
+
+  const { size } = await fs.stat(source);
+  if (size > MAX_INPUT_BYTES) {
+    throw new Error(`it is ${Math.round(size / 1e6)} MB; the limit is 40 MB`);
+  }
+
+  const sourceTime = await modifiedAt(source);
+  if ((await modifiedAt(fullTarget)) < sourceTime) {
+    await writeFullSize(source, fullTarget);
+  }
+  const thumbSources = Math.max(sourceTime, await modifiedAt(handMade));
+  if ((await modifiedAt(thumbTarget)) < thumbSources) {
+    await writeThumbnail(source, handMade, thumbTarget);
+  }
+
+  const { width, height } = await sharp(fullTarget).metadata();
+  return { src, thumb, width, height };
+}
+
+/** Processes all photos, removes outputs of deleted ones, writes the manifest. */
+async function main() {
+  await fs.mkdir(OUT_DIR, { recursive: true });
+  const files = (await fs.readdir(SOURCE_DIR)).filter(isPhotoFile).sort();
+
+  const manifest = {};
+  for (const file of files) {
+    try {
+      manifest[`${PHOTO_URL}/${file}`] = await processPhoto(file);
+    } catch (err) {
+      throw new Error(
+        `Photo content/photos/${file} could not be prepared: ${err.message}`,
+      );
+    }
+  }
+
+  // Delete processed files whose source photo was removed.
+  const expected = new Set(
+    Object.values(manifest).flatMap((p) =>
+      [p.src, p.thumb].map((u) => path.basename(u)),
+    ),
+  );
+  for (const file of await fs.readdir(OUT_DIR)) {
+    if (!expected.has(file)) await fs.rm(path.join(OUT_DIR, file));
+  }
+
+  await fs.writeFile(MANIFEST, JSON.stringify(manifest, null, 2) + "\n");
+  console.log(`Photos: ${files.length} ready in public/photos/.`);
+}
+
+await main();

@@ -1,5 +1,5 @@
 /**
- * Build step 4 of 4 (see "build" in package.json).
+ * Build step 6 of 6 (see "build" in package.json).
  *
  * Turns the empty single-page-app shell into real HTML pages, so search
  * engines and link previews see the full content without running JavaScript:
@@ -19,7 +19,7 @@ import { resolveSiteUrl } from "./lib/site-url.mjs";
 const ROOT = path.resolve(import.meta.dirname, "..");
 const SPA_DIR = path.join(ROOT, "dist/spa");
 
-// The SSR bundle built in step 3 (client/entry-server.tsx).
+// The SSR bundle built in step 5 (client/entry-server.tsx).
 const { render, renderHead } = await import(
   pathToFileURL(path.join(ROOT, "dist/prerender/entry-server.js")).href
 );

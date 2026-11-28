@@ -1,37 +1,15 @@
-import {
-  BookOpen,
-  Drama,
-  LibraryBig,
-  LogIn,
-  Search,
-  UserPlus,
-  Users,
-  type LucideIcon,
-} from "lucide-react";
+import { LibraryBig, LogIn, UserPlus } from "lucide-react";
 import ExternalLink from "./ExternalLink";
 import IconTile from "./IconTile";
 import Section from "./Section";
 import { useI18n } from "@/i18n/LanguageContext";
-import type { DirectionId } from "@/i18n/translations";
 import { school, whatsappLink } from "@/content/school";
 import { buttonClass } from "@/lib/button";
-
-/** Icon and tile color of each program; texts come from translations.ts. */
-const DIRECTIONS: {
-  id: DirectionId;
-  Icon: LucideIcon;
-  tone: "orange" | "teal";
-}[] = [
-  { id: "language", Icon: BookOpen, tone: "orange" },
-  { id: "theatre", Icon: Drama, tone: "teal" },
-  { id: "discovery", Icon: Search, tone: "orange" },
-  { id: "books", Icon: LibraryBig, tone: "teal" },
-  { id: "teens", Icon: Users, tone: "orange" },
-];
+import { iconFor, toneAt } from "@/lib/icons";
 
 /**
- * The school's five programs as cards (wording chosen by the school), followed
- * by the library panel.
+ * The school's programs as cards, followed by the library panel. Texts and
+ * icons come from content/programs.json (Pages CMS); tile colours alternate.
  */
 export default function Directions() {
   const { t } = useI18n();
@@ -41,18 +19,16 @@ export default function Directions() {
       {/* Wrapping flex row: cards in a short last row grow to fill it, so
           5 cards show as 3 + 2 with no empty slot. */}
       <ul className="flex flex-wrap gap-4">
-        {DIRECTIONS.map(({ id, Icon, tone }) => (
+        {t.directions.items.map((item, index) => (
           <li
-            key={id}
+            key={index}
             className="flex min-w-0 flex-[1_1_300px] flex-col gap-3 rounded-[20px] bg-white p-6"
           >
-            <IconTile icon={Icon} tone={tone} />
+            <IconTile icon={iconFor(item.icon)} tone={toneAt(index)} />
             <h3 className="font-display text-[21px] font-extrabold leading-tight">
-              {t.directions.items[id].title}
+              {item.title}
             </h3>
-            <p className="text-[15px] text-kolibri-body">
-              {t.directions.items[id].text}
-            </p>
+            <p className="text-[15px] text-kolibri-body">{item.text}</p>
           </li>
         ))}
       </ul>

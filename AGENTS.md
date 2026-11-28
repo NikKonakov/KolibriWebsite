@@ -19,13 +19,15 @@ client/                   # React SPA frontend
 ├── pages/                # Route components (Index.tsx = home)
 ├── components/           # Page sections; Section, IconTile, ExternalLink helpers
 ├── components/ui/        # shadcn/ui components in use (add more with `npx shadcn@latest add <name>`)
-├── content/              # School facts, gallery, news data
+├── content/              # Typed access to content/*.json (editable), photos, news
 ├── i18n/                 # Russian/English texts, language detection
 ├── App.tsx               # Browser entry point
 ├── AppRoutes.tsx         # SPA routes (shared with the prerender)
 └── global.css            # TailwindCSS 3 theming and global styles
 
-scripts/                  # Build steps: Facebook news import, prerender
+content/                  # Texts and photos edited in Pages CMS (.pages.yml); checked by scripts/check-content.mjs
+
+scripts/                  # Build steps: content check, photos, Facebook news import, prerender
 
 server/                   # Express API backend
 ├── index.ts              # Main server setup (express config + routes)

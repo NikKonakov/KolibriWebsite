@@ -1,0 +1,64 @@
+{
+  "items": [
+    {
+      "badge": {
+        "ru": "1",
+        "en": "1"
+      },
+      "title": {
+        "ru": "Первые шаги",
+        "en": "First steps"
+      },
+      "text": {
+        "ru": "Буквы, звуки, первые слова — через игры, сказки и песни.",
+        "en": "Letters, sounds and first words through games, fairy tales and songs."
+      },
+      "tone": "orange"
+    },
+    {
+      "badge": {
+        "ru": "2",
+        "en": "2"
+      },
+      "title": {
+        "ru": "Я говорю и пишу",
+        "en": "I speak and write"
+      },
+      "text": {
+        "ru": "Говорят по-русски, подтягивают грамматику, чтение и письмо.",
+        "en": "Children who speak Russian improve their grammar, reading and writing."
+      },
+      "tone": "orange"
+    },
+    {
+      "badge": {
+        "ru": "3",
+        "en": "3"
+      },
+      "title": {
+        "ru": "Мастера слова",
+        "en": "Masters of words"
+      },
+      "text": {
+        "ru": "Литература, сочинения, дебаты, концерты и спектакли.",
+        "en": "Literature, essays, debates, concerts and plays."
+      },
+      "tone": "orange"
+    },
+    {
+      "badge": {
+        "ru": "РКИ",
+        "en": "RFL"
+      },
+      "title": {
+        "ru": "Русский как иностранный",
+        "en": "Russian as a foreign language"
+      },
+      "text": {
+        "ru": "Для детей и взрослых, которые не говорят по-русски, без ограничений по возрасту. Упор на разговор и понимание на слух.",
+        "en": "For children and adults who don't speak Russian, at any age. A focus on speaking and listening."
+      },
+      "tone": "teal"
+    }
+  ]
+}

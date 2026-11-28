@@ -1,5 +1,5 @@
 /**
- * Build step 1 of 4 (see "build" in package.json).
+ * Build step 3 of 6 (see "build" in package.json).
  *
  * Downloads the latest posts of the school's Facebook Page into
  * client/content/news.generated.json and their photos into public/news/fb/,

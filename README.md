@@ -34,15 +34,24 @@ client/                  # React website
 ├── pages/               # Index (home page), NotFound
 ├── components/          # Page sections + Section, IconTile, ExternalLink helpers
 │   └── ui/dialog.tsx    # The only shadcn/ui component in use
-├── content/             # School facts, gallery photos, news
+├── content/             # Typed access to content/*.json, photos, news
 ├── i18n/                # Russian/English texts and language detection
 ├── seo/head.ts          # <head> tags and structured data per language
 └── lib/utils.ts         # cn() class-name helper
 
+content/                 # Texts and photos the school edits in Pages CMS
+├── *.json               # Hero, programs, levels, reviews, gallery, contacts…
+├── photos/              # Uploaded photos (originals)
+└── thumbs/              # Optional hand-made 600×600 gallery squares
+
 scripts/                 # Build steps (Node.js)
-├── fetch-facebook-news.mjs  # Step 1: posts from the Facebook Page
-├── prerender.mjs        # Step 4: static HTML, robots.txt, sitemap.xml
-└── lib/                 # Pure, unit-tested helpers for both
+├── check-content.mjs    # Step 1: checks content/*.json, stops the build on mistakes
+├── process-photos.mjs   # Step 2: web-ready photos and thumbnails, metadata removed
+├── fetch-facebook-news.mjs  # Step 3: posts from the Facebook Page
+├── prerender.mjs        # Step 6: static HTML, robots.txt, sitemap.xml
+└── lib/                 # Pure, unit-tested helpers for the steps
+
+.pages.yml               # Pages CMS forms for the files in content/
 
 server/                  # Optional Express server (dev middleware, self-hosting)
 shared/                  # Code shared by client, server and configs
@@ -83,8 +92,10 @@ The development server runs on port 8080 by default and includes:
 
 ### Available Scripts
 
-- `pnpm dev` - Start development server (client + server)
-- `pnpm build` - Production build: Facebook news → client bundle → SSR bundle → prerendered pages
+- `pnpm dev` - Prepare photos, then start the development server (client + server)
+- `pnpm build` - Production build: content check → photos → Facebook news → client bundle → SSR bundle → prerendered pages
+- `pnpm check-content` - Only check content/*.json (what Pages CMS saves)
+- `pnpm photos` - Only prepare the photos in content/photos/
 - `pnpm news` - Only fetch Facebook news (needs `FB_PAGE_TOKEN`)
 - `pnpm build:server` + `pnpm start` - Optional self-hosted Node.js server
 - `pnpm typecheck` - TypeScript validation (strict mode)
@@ -146,6 +157,21 @@ How a post becomes a card: a first line of up to 100 characters becomes the card
 Test locally: `FB_PAGE_TOKEN=... pnpm news`, then `pnpm dev`.
 
 If the token stops working (the person who created it lost access to the Page, changed their password, or Meta reset it), the build still succeeds and the section shows only the Facebook button. The build log then says "Facebook returned an error": repeat steps 2–5.
+
+## ✏️ Editing content (Pages CMS)
+
+The school edits texts and photos in [Pages CMS](https://pagescms.org) at app.pagescms.org, with no GitHub account: the forms are defined in `.pages.yml` and edit the JSON files in `content/`. Each save is a commit; Vercel then rebuilds the site.
+
+- **Texts** sit in Russian and English side by side. An empty English field shows the Russian text on the English page, and the build log lists these gaps.
+- **Photos** uploaded in Pages CMS land in `content/photos/`. The build makes a WebP of at most 1600 px and a 600×600 thumbnail, and removes all metadata, including GPS location. A hand-made square in `content/thumbs/<name>.webp` replaces the automatic crop.
+- **Safety**: `scripts/check-content.mjs` runs first in every build. A missing Russian text, a link that isn't https, a missing photo or a text over its limit stops the build, so the last good version stays online. Limits are in `scripts/lib/content.mjs`; keep the `maxlength` values in `.pages.yml` in step.
+- **Design texts** (menus, buttons, section headings) stay in `client/i18n/translations.ts`.
+
+One-time setup (Nik):
+
+1. Sign in at app.pagescms.org with GitHub and install its GitHub App on this repository only.
+2. Open the repository in Pages CMS; the forms appear from `.pages.yml`.
+3. Invite the editor by email as a collaborator ([Pages CMS docs: Collaborators](https://pagescms.org/docs/configuration/collaborators/)). Collaborators edit content and photos only, never `.pages.yml` or code.
 
 ## 🐞 Problem reports
 

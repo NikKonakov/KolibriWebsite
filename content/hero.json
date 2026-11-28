@@ -1,0 +1,55 @@
+{
+  "kicker": {
+    "ru": "Русская школа для детей в Калгари",
+    "en": "Russian school for kids in Calgary"
+  },
+  "title": {
+    "ru": "Русский язык, театр и музыка для детей",
+    "en": "Russian language, theatre and music for kids"
+  },
+  "lead": {
+    "ru": "Учим говорить, читать и писать по-русски через игры, сцену и книги. Группы по уровню и возрасту — от первых слов до сочинений и дебатов.",
+    "en": "We teach children to speak, read and write Russian through games, the stage and books. Groups by level and age, from first words to essays and debates."
+  },
+  "photo": "/photos/concert-stage.webp",
+  "photoAlt": {
+    "ru": "Ученики «Колибри» на сцене во время школьного концерта",
+    "en": "Kolibri students on stage at a school concert"
+  },
+  "facts": {
+    "schedule": {
+      "value": {
+        "ru": "По субботам 9:00–16:00",
+        "en": "Saturdays 9 a.m.–4 p.m."
+      },
+      "label": {
+        "ru": "По будням — вечерние занятия",
+        "en": "Plus weekday evening classes"
+      }
+    },
+    "ages": {
+      "value": {
+        "ru": "4,5–18 лет",
+        "en": "Ages 4.5–18"
+      },
+      "label": {
+        "ru": "Дети; РКИ — для любого возраста",
+        "en": "Children; adults welcome in RFL"
+      }
+    },
+    "levels": {
+      "value": {
+        "ru": "4 уровня",
+        "en": "4 levels"
+      },
+      "label": {
+        "ru": "От «Первых шагов» до РКИ",
+        "en": "From “First steps” to RFL"
+      }
+    },
+    "area": {
+      "ru": "Calgary SE",
+      "en": "Calgary SE"
+    }
+  }
+}

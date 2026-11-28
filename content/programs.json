@@ -1,0 +1,69 @@
+{
+  "items": [
+    {
+      "icon": "book-open",
+      "title": {
+        "ru": "Русский язык и литература",
+        "en": "Russian Language & Literature"
+      },
+      "text": {
+        "ru": "Образовательные программы для детей и подростков от 4,5 до 18 лет.",
+        "en": "Programs for children and teens aged 4.5 to 18."
+      }
+    },
+    {
+      "icon": "drama",
+      "title": {
+        "ru": "Творчество и театр",
+        "en": "Creativity & Theatre"
+      },
+      "text": {
+        "ru": "Театральные занятия, сценические постановки, концерты и творческие проекты.",
+        "en": "Drama classes, stage productions, concerts and creative projects."
+      }
+    },
+    {
+      "icon": "search",
+      "title": {
+        "ru": "Учимся через открытия",
+        "en": "Learning Through Discovery"
+      },
+      "text": {
+        "ru": "Детективные квесты, интерактивные занятия и исследовательские проекты.",
+        "en": "Detective quests, hands-on lessons and research projects."
+      }
+    },
+    {
+      "icon": "library-big",
+      "title": {
+        "ru": "Мир книг",
+        "en": "The World of Books"
+      },
+      "text": {
+        "ru": "Собственная школьная библиотека, книжные клубы, литературные курсы и поэтические вечера.",
+        "en": "Our own school library, book clubs, literature courses and poetry evenings."
+      }
+    },
+    {
+      "icon": "users",
+      "title": {
+        "ru": "Территория подростков",
+        "en": "Teen Space"
+      },
+      "text": {
+        "ru": "Общение, совместные проекты, дискуссии и новые друзья.",
+        "en": "Friendship, group projects, discussions and new friends."
+      }
+    }
+  ],
+  "library": {
+    "title": {
+      "ru": "Школьная библиотека",
+      "en": "School library"
+    },
+    "text": {
+      "ru": "Каталог школьной библиотеки доступен зарегистрированным пользователям. Войдите в свой аккаунт или зарегистрируйтесь, чтобы ознакомиться с нашей коллекцией книг.",
+      "en": "The school library catalog is open to registered readers. Sign in or register to browse our collection."
+    }
+  }
+}

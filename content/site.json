@@ -1,0 +1,28 @@
+{
+  "phone": "+1 (403) 614-0284",
+  "whatsapp": "+1 (403) 614-0284",
+  "email": "kolibrischool1@gmail.com",
+  "address": {
+    "street": "10325 Bonaventure Dr SE",
+    "unit": "Unit 408, Floor 4",
+    "city": "Calgary",
+    "region": "AB",
+    "postalCode": "T2J 0P8"
+  },
+  "links": {
+    "facebook": "https://www.facebook.com/profile.php?id=100023570652523",
+    "instagram": "",
+    "google": "https://share.google/T9zxHCx3SHUTZM9sc",
+    "library": "https://www.libib.com/u/kolibrischool"
+  },
+  "seo": {
+    "title": {
+      "ru": "Колибри (Kolibri) — школа русского языка в Калгари для детей и взрослых",
+      "en": "Kolibri — Russian Language School in Calgary for Kids and Adults"
+    },
+    "description": {
+      "ru": "Школа «Колибри» в Калгари: русский язык для детей от 4,5 до 18 лет, РКИ для детей и взрослых, театр, музыка и библиотека. Запишитесь на пробный урок!",
+      "en": "Kolibri School in Calgary, AB: Russian classes for kids aged 4.5 to 18, Russian as a foreign language for children and adults, plus theatre, music and a library. Book a trial lesson!"
+    }
+  }
+}

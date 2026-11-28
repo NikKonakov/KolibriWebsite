@@ -1,0 +1,59 @@
+{
+  "items": [
+    {
+      "icon": "graduation-cap",
+      "title": {
+        "ru": "Опытные преподаватели",
+        "en": "Experienced teachers"
+      },
+      "text": {
+        "ru": "Профессионалы с многолетним опытом, влюблённые в русский язык и культуру.",
+        "en": "Professionals with many years of experience who love the Russian language and culture."
+      }
+    },
+    {
+      "icon": "user",
+      "title": {
+        "ru": "Индивидуальный подход",
+        "en": "Individual approach"
+      },
+      "text": {
+        "ru": "Учитываем уровень, возраст и интересы каждого ребёнка.",
+        "en": "We take each child's level, age and interests into account."
+      }
+    },
+    {
+      "icon": "lightbulb",
+      "title": {
+        "ru": "Креативные методики",
+        "en": "Creative methods"
+      },
+      "text": {
+        "ru": "Игры, проекты, театр и кино — учимся через творчество и живое общение.",
+        "en": "Games, projects, theatre and film: learning through creativity and real conversation."
+      }
+    },
+    {
+      "icon": "star",
+      "title": {
+        "ru": "Развитие талантов",
+        "en": "Growing talents"
+      },
+      "text": {
+        "ru": "Концерты, выступления и проекты помогают детям раскрыться.",
+        "en": "Concerts, performances and projects help children open up."
+      }
+    },
+    {
+      "icon": "heart",
+      "title": {
+        "ru": "Дружелюбная атмосфера",
+        "en": "Friendly atmosphere"
+      },
+      "text": {
+        "ru": "Семейная обстановка: каждый ребёнок — часть большой команды.",
+        "en": "A family feel: every child is part of a big team."
+      }
+    }
+  ]
+}

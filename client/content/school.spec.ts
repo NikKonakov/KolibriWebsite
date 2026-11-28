@@ -1,6 +1,17 @@
 import { describe, expect, it } from "vitest";
 import { school, whatsappLink } from "./school";
 
+describe("school contacts from content/site.json", () => {
+  it("builds the call, WhatsApp and schema.org numbers from the digits", () => {
+    expect(school.phoneHref).toMatch(/^tel:\+\d{10,15}$/);
+    expect(school.whatsapp).toMatch(/^https:\/\/wa\.me\/\d{10,15}$/);
+    expect(school.phoneE164).toMatch(/^\+\d/);
+    const digits = school.phone.replace(/\D/g, "");
+    expect(school.phoneHref).toBe(`tel:+${digits}`);
+    expect(school.phoneE164.replace(/\D/g, "")).toBe(digits);
+  });
+});
+
 describe("whatsappLink", () => {
   it("opens the school's chat", () => {
     expect(whatsappLink()).toBe(school.whatsapp);

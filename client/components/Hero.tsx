@@ -8,15 +8,13 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useI18n } from "@/i18n/LanguageContext";
+import { hero } from "@/content/editable";
+import { photoFile } from "@/content/photos";
 import { school } from "@/content/school";
 import { buttonClass } from "@/lib/button";
 
-/** Photo shown next to the headline (also part of the gallery). */
-const HERO_PHOTO = {
-  src: "/gallery/concert-stage.webp",
-  width: 1024,
-  height: 626,
-};
+/** Photo next to the headline, chosen in Pages CMS (content/hero.json). */
+const HERO_PHOTO = photoFile(hero.photo);
 
 /**
  * First screen: who the school is for, the main call to action, a stage

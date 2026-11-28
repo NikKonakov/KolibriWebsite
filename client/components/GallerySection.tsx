@@ -3,11 +3,12 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import Section from "./Section";
 import { useI18n } from "@/i18n/LanguageContext";
-import { gallery, photoSrc, thumbSrc } from "@/content/gallery";
+import { gallery } from "@/content/gallery";
 
 /**
- * "School life": a grid of square photo thumbnails. Tapping one opens it
- * full size in a pop-up with previous/next buttons; the arrow keys work too.
+ * "School life": a grid of square photo thumbnails (content/gallery.json,
+ * edited in Pages CMS). Tapping one opens it full size in a pop-up with
+ * previous/next buttons; the arrow keys work too.
  */
 export default function GallerySection() {
   const { t, lang } = useI18n();
@@ -29,14 +30,14 @@ export default function GallerySection() {
     >
       <ul className="grid grid-cols-2 gap-2 md:grid-cols-3 lg:grid-cols-4">
         {gallery.map((photo, i) => (
-          <li key={photo.name}>
+          <li key={photo.src}>
             <button
               type="button"
               onClick={() => setIndex(i)}
               className="group block w-full overflow-hidden rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-kolibri-teal focus-visible:ring-offset-2"
             >
               <img
-                src={thumbSrc(photo)}
+                src={photo.thumb}
                 alt={photo.alt[lang]}
                 width={600}
                 height={600}
@@ -66,7 +67,7 @@ export default function GallerySection() {
           {current && index !== null && (
             <>
               <img
-                src={photoSrc(current)}
+                src={current.src}
                 alt={current.alt[lang]}
                 width={current.width}
                 height={current.height}
