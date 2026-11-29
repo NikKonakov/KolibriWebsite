@@ -166,6 +166,8 @@ The school edits texts and photos in [Pages CMS](https://pagescms.org) at app.pa
 - **Photos** uploaded in Pages CMS land in `content/photos/`. The build makes a WebP of at most 1600 px and a 600×600 thumbnail, and removes all metadata, including GPS location. A hand-made square in `content/thumbs/<name>.webp` replaces the automatic crop.
 - **Safety**: `scripts/check-content.mjs` runs first in every build. A missing Russian text, a link that isn't https, a missing photo or a text over its limit stops the build, so the last good version stays online. Limits are in `scripts/lib/content.mjs`; keep the `maxlength` values in `.pages.yml` in step.
 - **Design texts** (menus, buttons, section headings) stay in `client/i18n/translations.ts`.
+- **"Обновить новости из Facebook"**: a button in the Pages CMS sidebar (`actions` in `.pages.yml`) that runs the "Refresh Facebook news" workflow at once, instead of waiting for the daily run.
+- **Checks on GitHub**: `.github/workflows/ci.yml` runs the content check, TypeScript and the tests on every push to `main` (including Pages CMS saves) and on every pull request.
 
 One-time setup (Nik):
 

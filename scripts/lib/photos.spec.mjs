@@ -11,6 +11,9 @@ describe("photo file names", () => {
     expect(isPhotoFile("concert-stage.webp")).toBe(true);
     expect(isPhotoFile("IMG_2041.JPG")).toBe(true);
     expect(isPhotoFile("photo.png")).toBe(true);
+    // Generated upload names may start with "-" or "_".
+    expect(isPhotoFile("-Xk2_9aQ.jpg")).toBe(true);
+    expect(isPhotoFile("_a1b2.jpeg")).toBe(true);
   });
 
   it("refuses other files, odd names and names that clash with thumbnails", () => {

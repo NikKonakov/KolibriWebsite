@@ -5,12 +5,14 @@ import { useI18n } from "@/i18n/LanguageContext";
 import { school } from "@/content/school";
 
 /**
- * "What parents say": parents' reviews as quote cards, with a link to all
- * reviews in the school's Google profile. On the English page the reviews
- * are translations, and the intro line says so.
+ * "What parents say": parents' reviews as quote cards (content/reviews.json,
+ * edited in Pages CMS), with a link to all reviews in the school's Google
+ * profile. On the English page the reviews are translations, and the intro
+ * line says so. Hidden while the list is empty.
  */
 export default function ReviewsSection() {
   const { t } = useI18n();
+  if (t.reviews.items.length === 0) return null;
 
   return (
     <Section

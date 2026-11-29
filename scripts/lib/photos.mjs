@@ -18,11 +18,12 @@ export const MAX_SIZE = 1600;
 export const THUMB_SIZE = 600;
 
 /**
- * Allowed photo file names: letters, digits, "_" and "-", then one of the
- * extensions Pages CMS accepts. No spaces, dots or slashes in the name, so a
- * name can never point outside the photo folder.
+ * Allowed photo file names: letters, digits, "_" and "-" (Pages CMS generates
+ * such names for uploads), then one of the extensions it accepts. No spaces,
+ * dots or slashes in the name, so a name can never point outside the photo
+ * folder or be a hidden file.
  */
-const PHOTO_FILE = /^[A-Za-z0-9][A-Za-z0-9_-]*\.(jpe?g|png|webp)$/i;
+const PHOTO_FILE = /^[A-Za-z0-9_-]+\.(jpe?g|png|webp)$/i;
 
 /**
  * True when `file` is a photo file name the build can process.

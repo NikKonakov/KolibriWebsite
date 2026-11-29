@@ -1,0 +1,35 @@
+# Checks every push to main (including saves from Pages CMS) and every pull
+# request: content rules, TypeScript and the unit tests. A red result shows on
+# the commit in GitHub; Vercel's own build check runs separately.
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Reading the code is all the job needs.
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      # Installs the pnpm version named in package.json ("packageManager").
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Content rules (what Pages CMS saves)
+        run: pnpm check-content
+      - name: TypeScript
+        run: pnpm typecheck
+      - name: Unit tests
+        run: pnpm test
