@@ -3,13 +3,17 @@ import type { Lang } from "@/i18n/detect";
 export interface NewsItem {
   /** ISO date, e.g. "2026-09-06" */
   date: string;
-  /** Optional headline. Facebook posts have none. */
+  /** Headline; scripts/lib/news.mjs gives every Facebook post one. */
   title?: Partial<Record<Lang, string>>;
-  /** Text per language. Posts imported from Facebook only have "ru". */
+  /** Text per language, may be empty. Facebook posts only have "ru". */
   text: Partial<Record<Lang, string>>;
   image?: string;
   link?: string;
 }
+
+/** Whether the item has a title or text in `lang`. */
+export const isInLanguage = (item: NewsItem, lang: Lang) =>
+  Boolean(item.title?.[lang] || item.text[lang]);
 
 /**
  * Posts from the school's Facebook Page, fetched at build time by
