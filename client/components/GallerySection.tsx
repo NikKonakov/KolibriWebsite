@@ -22,12 +22,7 @@ export default function GallerySection() {
   const step = (delta: number) => setIndex((i) => (i + delta + count) % count);
 
   return (
-    <Section
-      id="gallery"
-      tone="white"
-      title={t.gallery.heading}
-      intro={t.gallery.intro}
-    >
+    <Section id="gallery" tone="white" title={t.gallery.heading}>
       <ul className="grid grid-cols-2 gap-2 md:grid-cols-3 lg:grid-cols-4">
         {gallery.map((photo, i) => (
           <li key={photo.name}>

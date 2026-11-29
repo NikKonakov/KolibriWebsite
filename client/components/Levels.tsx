@@ -14,12 +14,7 @@ export default function Levels() {
   const { t } = useI18n();
 
   return (
-    <Section
-      id="levels"
-      tone="cream"
-      title={t.levels.heading}
-      intro={t.levels.intro}
-    >
+    <Section id="levels" tone="cream" title={t.levels.heading}>
       <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {LEVELS.map((id) => {
           const level = t.levels.items[id];
