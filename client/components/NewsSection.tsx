@@ -2,16 +2,15 @@ import { ArrowRight, Facebook } from "lucide-react";
 import ExternalLink from "./ExternalLink";
 import Section from "./Section";
 import { useI18n } from "@/i18n/LanguageContext";
-import { news, type NewsItem } from "@/content/news";
+import { isInLanguage, news, type NewsItem } from "@/content/news";
 import { school } from "@/content/school";
 import { buttonClass } from "@/lib/button";
 import type { Lang } from "@/i18n/detect";
 
 /**
- * "News": the latest posts from the school's Facebook Page, imported at build
- * time (scripts/fetch-facebook-news.mjs), plus a link to the Page. When no
- * posts were imported (e.g. no token yet), it shows a short note and the
- * Facebook button instead of empty space.
+ * The latest posts of the school's Facebook Page, imported at build time
+ * (scripts/fetch-facebook-news.mjs). Without posts (e.g. no token yet) it
+ * shows a short note and the Facebook button instead of empty space.
  */
 export default function NewsSection() {
   const { t, lang } = useI18n();
@@ -25,7 +24,7 @@ export default function NewsSection() {
     },
   );
   // Facebook posts are in Russian only; the English page says so once.
-  const languageNote = news.some((item) => !item.text[lang])
+  const languageNote = news.some((item) => !isInLanguage(item, lang))
     ? t.news.otherLanguageNote
     : undefined;
 
@@ -48,9 +47,14 @@ export default function NewsSection() {
       action={news.length > 0 ? allNewsLink : undefined}
     >
       {news.length > 0 ? (
-        <ul className="grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-4">
-          {news.map((item, index) => (
-            <li key={item.date + index} className="flex">
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {news.map((item) => (
+            <li
+              key={
+                item.link ?? `${item.date} ${item.title?.ru ?? item.title?.en}`
+              }
+              className="flex"
+            >
               <NewsCard
                 item={item}
                 lang={lang}
@@ -74,9 +78,8 @@ export default function NewsSection() {
 }
 
 /**
- * One news card: photo, date, optional title, the start of the text and a
- * link to the full post. Text missing in the page language is shown in
- * Russian and marked lang="ru" so screen readers pronounce it correctly.
+ * A post missing in the page language is shown in Russian and marked
+ * lang="ru", so screen readers pronounce it correctly.
  */
 function NewsCard({
   item,
@@ -89,8 +92,9 @@ function NewsCard({
   date: string;
   readMore: string;
 }) {
-  const textLang: Lang = item.text[lang] ? lang : "ru";
+  const textLang: Lang = isInLanguage(item, lang) ? lang : "ru";
   const title = item.title?.[textLang];
+  const text = item.text[textLang];
 
   return (
     <article
@@ -101,9 +105,11 @@ function NewsCard({
         <img
           src={item.image}
           alt=""
+          width={480}
+          height={360}
           loading="lazy"
           decoding="async"
-          className="aspect-video w-full object-cover"
+          className="aspect-[4/3] w-full object-cover object-[50%_25%]"
         />
       )}
       <div className="flex flex-1 flex-col gap-1.5 p-[18px]">
@@ -114,13 +120,15 @@ function NewsCard({
           {date}
         </time>
         {title && (
-          <h3 className="font-display text-lg font-extrabold leading-snug">
+          <h3 className="line-clamp-3 font-display text-lg font-extrabold leading-snug">
             {title}
           </h3>
         )}
-        <p className="line-clamp-6 whitespace-pre-line text-[15px] text-kolibri-muted">
-          {item.text[textLang]}
-        </p>
+        {text && (
+          <p className="line-clamp-5 whitespace-pre-line text-[15px] text-kolibri-muted">
+            {text}
+          </p>
+        )}
         {item.link && (
           <ExternalLink
             href={item.link}

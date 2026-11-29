@@ -1,5 +1,6 @@
 import {
   BookOpen,
+  BookUser,
   Drama,
   LibraryBig,
   LogIn,
@@ -16,7 +17,6 @@ import type { DirectionId } from "@/i18n/translations";
 import { school, whatsappLink } from "@/content/school";
 import { buttonClass } from "@/lib/button";
 
-/** Icon and tile color of each program; texts come from translations.ts. */
 const DIRECTIONS: {
   id: DirectionId;
   Icon: LucideIcon;
@@ -29,70 +29,61 @@ const DIRECTIONS: {
   { id: "teens", Icon: Users, tone: "orange" },
 ];
 
-/**
- * The school's five programs as cards (wording chosen by the school), followed
- * by the library panel.
- */
+const cardClass = "flex flex-col gap-3 rounded-[20px] bg-white p-6";
+const titleClass = "font-display text-[21px] font-extrabold leading-tight";
+
+/** The school's five programs (in the school's own wording) and the library. */
 export default function Directions() {
   const { t } = useI18n();
 
   return (
     <Section id="directions" tone="teal" title={t.directions.heading}>
-      <ul className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,300px),1fr))] gap-4">
+      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {DIRECTIONS.map(({ id, Icon, tone }) => (
-          <li
-            key={id}
-            className="flex flex-col gap-3 rounded-[20px] bg-white p-6"
-          >
+          <li key={id} className={cardClass}>
             <IconTile icon={Icon} tone={tone} />
-            <h3 className="font-display text-[21px] font-extrabold leading-tight">
-              {t.directions.items[id].title}
-            </h3>
+            <h3 className={titleClass}>{t.directions.items[id].title}</h3>
             <p className="text-[15px] text-kolibri-body">
               {t.directions.items[id].text}
             </p>
           </li>
         ))}
+        <LibraryCard />
       </ul>
-      <LibraryAccess />
     </Section>
   );
 }
 
 /**
- * Library panel. The online catalog (Libib) is only open to registered
- * readers, and Libib has no self-registration: the school adds readers.
- * So "Sign in" opens the catalog's login, and "Register" opens WhatsApp
- * with a ready-made request to the school, in the page language.
+ * The online catalog (Libib) is open only to registered readers, and Libib
+ * has no self-registration: the school adds readers. So "Sign up" opens
+ * WhatsApp with a ready-made request in the page language.
  */
-function LibraryAccess() {
+function LibraryCard() {
   const { t } = useI18n();
   const library = t.directions.library;
 
   return (
-    <div className="flex flex-wrap items-center gap-x-8 gap-y-5 rounded-[20px] bg-white p-6">
-      <div className="flex min-w-0 flex-[1_1_380px] items-start gap-4">
-        <IconTile icon={LibraryBig} tone="teal" />
-        <div className="flex flex-col gap-1.5">
-          <h3 className="font-display text-[21px] font-extrabold">
-            {library.title}
-          </h3>
-          <p className="text-[15px] text-kolibri-body">{library.text}</p>
-        </div>
-      </div>
-      <div className="flex flex-wrap gap-2.5">
-        <ExternalLink href={school.library} className={buttonClass("teal")}>
+    <li className={cardClass}>
+      <IconTile icon={BookUser} tone="teal" />
+      <h3 className={titleClass}>{library.title}</h3>
+      <p className="text-[15px] text-kolibri-body">{library.text}</p>
+      <div className="mt-auto flex flex-wrap gap-2.5 pt-1">
+        <ExternalLink
+          href={school.library}
+          className={buttonClass("teal", "px-4")}
+        >
           <LogIn aria-hidden="true" className="h-[18px] w-[18px]" />
           {library.signIn}
         </ExternalLink>
         <ExternalLink
           href={whatsappLink(library.registerMessage)}
-          className={buttonClass("teal-outline")}
+          className={buttonClass("teal-outline", "px-4")}
         >
           <UserPlus aria-hidden="true" className="h-[18px] w-[18px]" />
           {library.register}
         </ExternalLink>
       </div>
-    </div>
+    </li>
   );
 }

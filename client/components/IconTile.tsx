@@ -1,11 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-/**
- * Rounded square with a soft orange or teal background holding a line icon.
- * Used by the feature, program and library cards. The icon is decorative:
- * the card's title says the same thing in words.
- */
+/** A decorative icon: the card's title says the same thing in words. */
 export default function IconTile({
   icon: Icon,
   tone,
