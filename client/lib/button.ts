@@ -1,9 +1,8 @@
 import { cn } from "./utils";
 
 /**
- * Shared look of link-buttons ("Book a trial lesson", "Call", "Register"…).
- * Every variant keeps a touch target of at least 48 px and text that meets
- * WCAG AA contrast on its background, plus a visible keyboard focus ring.
+ * Link-buttons. Every variant keeps a touch target of at least 48 px, text
+ * with WCAG AA contrast on its background and a visible keyboard focus ring.
  */
 const base =
   "inline-flex min-h-[48px] items-center justify-center gap-2 rounded-[14px] px-5 font-bold no-underline transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2";
@@ -30,11 +29,7 @@ const variants = {
 
 export type ButtonVariant = keyof typeof variants;
 
-/**
- * Class names for a link styled as a button, e.g.
- * `<a href="#contact" className={buttonClass("primary")}>`.
- * Extra classes (size tweaks) can be passed as `className`.
- */
+/** `<a className={buttonClass("primary", "min-h-[52px]")}>` */
 export function buttonClass(variant: ButtonVariant, className?: string) {
   return cn(base, variants[variant], className);
 }

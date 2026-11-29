@@ -16,10 +16,7 @@ const pages = [
   { url: "/en/", lang: "en" as const },
 ];
 
-/**
- * Renders the real home page (as the build's prerender does) and checks
- * rules that must hold for every link, image and section, in both languages.
- */
+// Renders the home page as the build's prerender does.
 describe.each(pages)("home page $url", ({ url, lang }) => {
   const html = render(url);
   const t = dictionaries[lang];

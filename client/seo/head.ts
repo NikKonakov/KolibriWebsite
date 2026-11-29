@@ -2,10 +2,7 @@ import { dictionaries } from "@/i18n/translations";
 import { LANG_PATH, LANGS, type Lang } from "@/i18n/detect";
 import { school } from "@/content/school";
 
-/**
- * Escapes text for use inside an HTML attribute (title, description, …),
- * so a quote or "<" in a translation can't break or inject markup.
- */
+// So a quote or "<" in a translation can't break or inject markup.
 const esc = (s: string) =>
   s
     .replace(/&/g, "&amp;")
@@ -14,14 +11,12 @@ const esc = (s: string) =>
     .replace(/>/g, "&gt;");
 
 /**
- * <head> tags for one language version: title, description, canonical,
- * hreflang alternates, Open Graph and schema.org structured data.
- * `siteUrl` is the production origin, e.g. "https://kolibrischool.ca".
- * Without it, tags that need absolute URLs are left out.
+ * <head> tags of one language version. `siteUrl` is the production origin,
+ * e.g. "https://kolibrischool.ca"; without it, tags that need absolute URLs
+ * are left out.
  */
 export function renderHead(lang: Lang, siteUrl?: string): string {
   const m = dictionaries[lang].meta;
-  /** Absolute URL of a path on this site, or undefined without a site URL. */
   const abs = (path: string) => (siteUrl ? siteUrl + path : undefined);
   const url = abs(LANG_PATH[lang]);
   const logo = abs(school.logo);

@@ -11,15 +11,11 @@ export interface NewsItem {
   link?: string;
 }
 
-/** Whether the item has a title or text in `lang`. */
 export const isInLanguage = (item: NewsItem, lang: Lang) =>
   Boolean(item.title?.[lang] || item.text[lang]);
 
-/**
- * Posts from the school's Facebook Page, fetched at build time by
- * scripts/fetch-facebook-news.mjs. The file is missing in dev until you run
- * `pnpm news` with FB_PAGE_TOKEN set; the list is then simply empty.
- */
+// Written at build time by scripts/fetch-facebook-news.mjs. Missing in dev
+// until you run `pnpm news` with FB_PAGE_TOKEN set; the list is then empty.
 const generated = import.meta.glob<NewsItem[]>("./news.generated.json", {
   eager: true,
   import: "default",
@@ -39,7 +35,6 @@ const fromFacebook: NewsItem[] = Object.values(generated)[0] ?? [];
  */
 const manualNews: NewsItem[] = [];
 
-/** Newest first, at most 6 cards. */
 export const news: NewsItem[] = [...manualNews, ...fromFacebook]
   .sort((a, b) => b.date.localeCompare(a.date))
   .slice(0, 6);

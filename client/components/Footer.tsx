@@ -2,16 +2,12 @@ import ExternalLink from "./ExternalLink";
 import { useI18n } from "@/i18n/LanguageContext";
 import { school } from "@/content/school";
 
-/** Copyright year, fixed at build time so prerendered HTML and browser agree. */
+// Fixed at build time, so the prerendered HTML and the browser agree.
 const YEAR = __BUILD_YEAR__;
 
 const linkClass =
   "font-semibold text-kolibri-gold no-underline hover:underline";
 
-/**
- * Slim dark footer: copyright and links to the school's social pages
- * (Instagram appears once a real account is set in content/school.ts).
- */
 export default function Footer() {
   const { t } = useI18n();
 

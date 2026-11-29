@@ -17,7 +17,6 @@ import type { DirectionId } from "@/i18n/translations";
 import { school, whatsappLink } from "@/content/school";
 import { buttonClass } from "@/lib/button";
 
-/** Icon and tile color of each program; texts come from translations.ts. */
 const DIRECTIONS: {
   id: DirectionId;
   Icon: LucideIcon;
@@ -33,10 +32,7 @@ const DIRECTIONS: {
 const cardClass = "flex flex-col gap-3 rounded-[20px] bg-white p-6";
 const titleClass = "font-display text-[21px] font-extrabold leading-tight";
 
-/**
- * The school's five programs as cards (wording chosen by the school), and
- * the library as the sixth.
- */
+/** The school's five programs (in the school's own wording) and the library. */
 export default function Directions() {
   const { t } = useI18n();
 
@@ -59,10 +55,9 @@ export default function Directions() {
 }
 
 /**
- * The library card. The online catalog (Libib) is only open to registered
- * readers, and Libib has no self-registration: the school adds readers.
- * So "Sign in" opens the catalog's login, and "Sign up" opens WhatsApp
- * with a ready-made request to the school, in the page language.
+ * The online catalog (Libib) is open only to registered readers, and Libib
+ * has no self-registration: the school adds readers. So "Sign up" opens
+ * WhatsApp with a ready-made request in the page language.
  */
 function LibraryCard() {
   const { t } = useI18n();

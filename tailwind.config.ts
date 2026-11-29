@@ -1,14 +1,10 @@
 import type { Config } from "tailwindcss";
-import animate from "tailwindcss-animate";
 
 /**
- * Tailwind theme for the Kolibri website.
- *
  * `kolibri.*` is the site palette, named by role rather than by color, so a
  * component says what a color is for ("muted text", "line") instead of
  * repeating hex codes. Every text/background pair used on the site meets
- * WCAG AA contrast. The shadcn/ui tokens below it serve the dialog component
- * (values in client/global.css).
+ * WCAG AA contrast.
  */
 export default {
   content: ["./client/**/*.{ts,tsx}"],
@@ -28,8 +24,8 @@ export default {
           "orange-deep": "#E08A00", // decorative quote marks
           sand: "#FFF1DA", // reviews section
           teal: "#0F6E68", // links and library buttons
-          "teal-dark": "#0F5F5A", // text on teal-soft
-          "teal-soft": "#E3F2F0", // icon tiles, kicker
+          "teal-dark": "#0F5F5A", // RFL badge text, teal button hover
+          "teal-soft": "#E3F2F0", // icon tiles
           "teal-bg": "#E9F5F3", // directions section
           "teal-icon": "#0F7A73", // fact icons
           "teal-badge": "#CFEAE6", // the RFL level badge
@@ -42,18 +38,6 @@ export default {
           whatsapp: "#3DDC84",
           "whatsapp-ink": "#102A1C",
         },
-        background: "hsl(var(--background))",
-        foreground: "hsl(var(--foreground))",
-        muted: {
-          DEFAULT: "hsl(var(--muted))",
-          foreground: "hsl(var(--muted-foreground))",
-        },
-        accent: {
-          DEFAULT: "hsl(var(--accent))",
-          foreground: "hsl(var(--accent-foreground))",
-        },
-        border: "hsl(var(--border))",
-        ring: "hsl(var(--ring))",
       },
       fontFamily: {
         // Self-hosted variable fonts with Cyrillic (imported in client/App.tsx).
@@ -65,13 +49,6 @@ export default {
           "sans-serif",
         ],
       },
-      borderRadius: {
-        lg: "var(--radius)",
-        md: "calc(var(--radius) - 2px)",
-        sm: "calc(var(--radius) - 4px)",
-      },
     },
   },
-  // Enter/exit animations of the dialog (animate-in, fade-in-0, zoom-in-95…).
-  plugins: [animate],
 } satisfies Config;

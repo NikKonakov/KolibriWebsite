@@ -1,19 +1,15 @@
 /**
- * Every visible text of the site in Russian and English.
- * `Dictionary` describes the shape; TypeScript reports a missing or extra
- * text in either language, so the two versions can't drift apart.
- * List items are keyed by id (not by position), so each component can attach
- * the right icon to the right text.
+ * Every visible text in Russian and English. TypeScript checks both against
+ * `Dictionary`, so the two versions can't drift apart. List items are keyed
+ * by id, not position, so each component attaches the right icon.
  */
 import type { Lang } from "./detect";
 
-/** A card with a title and a short text (icons are added by the component). */
 export interface Card {
   title: string;
   text: string;
 }
 
-/** A key fact in the hero: a big value and a short explanation. */
 export interface Fact {
   value: string;
   label: string;
@@ -43,7 +39,7 @@ export interface Dictionary {
     ogImageAlt: string;
   };
   langName: string;
-  /** Screen-reader label of the × button that closes pop-ups. */
+  /** Screen-reader label of the photo viewer's × button. */
   closeLabel: string;
   /** First link on the page for keyboard users: jumps past the header. */
   skipLink: string;
@@ -73,7 +69,7 @@ export interface Dictionary {
       text: string;
       signIn: string;
       register: string;
-      /** Pre-filled WhatsApp message sent by the "Register" button. */
+      /** Pre-filled WhatsApp message of the "Sign up" button. */
       registerMessage: string;
     };
   };

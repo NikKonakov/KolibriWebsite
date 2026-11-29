@@ -13,10 +13,6 @@ import { LanguageProvider } from "@/i18n/LanguageContext";
 import { dictionaries } from "@/i18n/translations";
 import type { Lang } from "@/i18n/detect";
 
-/**
- * The home page in one language (`/` for Russian, `/en/` for English).
- * Every section below reads its texts from the language given here.
- */
 export default function Index({ lang }: { lang: Lang }) {
   const t = dictionaries[lang];
 

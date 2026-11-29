@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-/** Background of a full-width section; alternating tones separate sections. */
+// Alternating tones separate sections.
 export type SectionTone = "cream" | "white" | "teal" | "sand";
 
 const toneClass: Record<SectionTone, string> = {
@@ -12,21 +12,19 @@ const toneClass: Record<SectionTone, string> = {
 };
 
 interface SectionProps {
-  /** Anchor for menu links ("#levels"); also names the section for screen readers. */
+  /** Anchor for menu links ("#levels"). */
   id: string;
   tone?: SectionTone;
   title: string;
-  /** Optional line under the title. */
   intro?: string;
-  /** Optional element on the right of the title, e.g. "All news" link. */
+  /** Shown right of the title, e.g. the "All news" link. */
   action?: ReactNode;
   children: ReactNode;
 }
 
 /**
- * Full-width page section with a centered content column, a heading and an
- * optional intro. The heading labels the section (aria-labelledby), so screen
- * reader users can jump between sections by name.
+ * The heading labels the section (aria-labelledby), so screen reader users
+ * can jump between sections by name.
  */
 export default function Section({
   id,

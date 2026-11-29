@@ -6,12 +6,9 @@ type ExternalLinkProps = Omit<
 >;
 
 /**
- * Link to another website, opened in a new tab.
- *
- * Always adds rel="noopener noreferrer", and callers can't remove it:
- * - noopener: the other site can't take control of this tab through
- *   `window.opener` (the "reverse tabnabbing" attack);
- * - noreferrer: the other site isn't told which page the visitor came from.
+ * Link to another site in a new tab, always with rel="noopener noreferrer":
+ * the other site can't control this tab through `window.opener` (reverse
+ * tabnabbing) and isn't told which page the visitor came from.
  */
 export default function ExternalLink(props: ExternalLinkProps) {
   return <a {...props} target="_blank" rel="noopener noreferrer" />;

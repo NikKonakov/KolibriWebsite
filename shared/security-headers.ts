@@ -1,10 +1,8 @@
 /**
- * HTTP security headers sent with every page and file of the site.
- *
- * Production (Vercel) reads its own copy in vercel.json, because Vercel can't
- * import TypeScript. shared/security-headers.spec.ts fails the test run if the
- * two copies ever differ. `vite preview` and the self-hosted Express server use
- * this file directly, so local testing sees exactly what production sends.
+ * HTTP security headers of every page and file. Vercel reads its own copy in
+ * vercel.json (it can't import TypeScript), and security-headers.spec.ts fails
+ * if the two differ. `vite preview` uses this file, so local testing sees what
+ * production sends.
  */
 
 /**
@@ -20,7 +18,7 @@ export const CONTENT_SECURITY_POLICY = [
   // CSS: our files plus inline style attributes (React and the prerendered
   // HTML use them; they can't run code).
   "style-src 'self' 'unsafe-inline'",
-  // Images: our files plus small inline SVG patterns (data: URLs) in the CSS.
+  // Images: our files; data: URLs are allowed too (none are used today).
   "img-src 'self' data:",
   // Fonts are self-hosted (no Google Fonts requests).
   "font-src 'self'",

@@ -11,18 +11,14 @@ import { useI18n } from "@/i18n/LanguageContext";
 import { school } from "@/content/school";
 import { buttonClass } from "@/lib/button";
 
-/** Photo shown next to the headline (also part of the gallery). */
+// Also in the gallery.
 const HERO_PHOTO = {
   src: "/gallery/concert-stage.webp",
   width: 1024,
   height: 626,
 };
 
-/**
- * First screen: who the school is for, the main call to action, a stage
- * photo and four key facts (schedule, ages, levels, area).
- * The page's only <h1> is here.
- */
+/** First screen, with the page's only <h1>. */
 export default function Hero() {
   const { t } = useI18n();
   const f = t.hero.facts;

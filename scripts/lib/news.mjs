@@ -1,8 +1,6 @@
-/**
- * Pure helpers that turn Facebook Page posts into news cards.
- * No network or file access here, so all of it is unit-tested (news.spec.mjs).
- * The script that downloads posts is scripts/fetch-facebook-news.mjs.
- */
+// Pure helpers that turn Facebook posts into news cards: no network or file
+// access, so all of it is unit-tested. The download is in
+// scripts/fetch-facebook-news.mjs.
 
 /**
  * Card text: five lines of about 36 characters, the width of a card on
@@ -36,7 +34,6 @@ const CALGARY_DATE = new Intl.DateTimeFormat("en-CA", {
  * Converts Facebook's UTC timestamp ("2026-11-23T01:01:23+0000") to the
  * school's local calendar day in Calgary ("2026-11-22"), so an evening post
  * isn't dated tomorrow.
- * @param {string} fbTime
  * @returns {string | undefined} "YYYY-MM-DD", or undefined if unreadable
  */
 export function localDate(fbTime) {
@@ -47,8 +44,6 @@ export function localDate(fbTime) {
 
 /**
  * Removes blank lines between paragraphs: they waste space in a short card.
- * @param {string} text
- * @returns {string}
  */
 export function collapseBlankLines(text) {
   return text.trim().replace(/\n\s*\n+/g, "\n");
@@ -58,8 +53,6 @@ export function collapseBlankLines(text) {
  * Tones down the punctuation of social posts: "!!!" → "!", "??" → "?", and
  * no space before . , ! ? : ; ("немного !" → "немного!"). "?!" and "…" stay;
  * so do smileys like " :)". Letters and case are never changed.
- * @param {string} text
- * @returns {string}
  */
 export function tidyPunctuation(text) {
   return text
@@ -81,7 +74,6 @@ function firstSentenceEnd(text) {
  *   "«Стихи с чаем» — поэтическая встреча"; the rest is the text;
  * - otherwise the first sentence is the title (shortened if needed).
  * A single short line becomes a title with empty text.
- * @param {string} message
  * @returns {{ title: string, text: string }}
  */
 export function splitTitle(message) {
@@ -102,9 +94,6 @@ export function splitTitle(message) {
  * Shortens text longer than `max` at the last word boundary and adds "…";
  * the result is at most `max` characters and never ends mid-word, on a
  * comma or dash, or on a one-letter word such as «и» or «в».
- * @param {string} text
- * @param {number} max
- * @returns {string}
  */
 export function shorten(text, max) {
   if (text.length <= max) return text;
@@ -136,9 +125,6 @@ function spaceLimit(text, max) {
  * when one ends in the last 60 characters, otherwise cut at a word with "…".
  * Keeps the text within the card's five lines, so the CSS clamp, which can
  * cut mid-word, is only a safety net.
- * @param {string} text
- * @param {number} [max]
- * @returns {string}
  */
 export function excerpt(text, max = MAX_TEXT) {
   const limit = spaceLimit(text, max);
@@ -156,8 +142,6 @@ export function excerpt(text, max = MAX_TEXT) {
  * Returns the value only if it's a valid https:// URL, otherwise undefined.
  * Links on the page come from a third party (Facebook), so a malformed or
  * "javascript:" value must never reach an href.
- * @param {unknown} value
- * @returns {string | undefined}
  */
 export function safeHttpsUrl(value) {
   if (typeof value !== "string") return undefined;
@@ -173,8 +157,6 @@ export function safeHttpsUrl(value) {
  * Builds a safe file name for a post's photo from the post id
  * ("1887413264861702_2310195109776155"): only digits and underscores survive,
  * so the name can never point outside the photo folder.
- * @param {unknown} id
- * @returns {string}
  */
 export function imageFileName(id) {
   return String(id).replace(/[^0-9_]/g, "") || "post";

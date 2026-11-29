@@ -8,10 +8,9 @@ import { buttonClass } from "@/lib/button";
 import type { Lang } from "@/i18n/detect";
 
 /**
- * "News": the latest posts from the school's Facebook Page, imported at build
- * time (scripts/fetch-facebook-news.mjs), plus a link to the Page. When no
- * posts were imported (e.g. no token yet), it shows a short note and the
- * Facebook button instead of empty space.
+ * The latest posts of the school's Facebook Page, imported at build time
+ * (scripts/fetch-facebook-news.mjs). Without posts (e.g. no token yet) it
+ * shows a short note and the Facebook button instead of empty space.
  */
 export default function NewsSection() {
   const { t, lang } = useI18n();
@@ -79,9 +78,8 @@ export default function NewsSection() {
 }
 
 /**
- * One news card: photo, date, title, the start of the text (if any) and a
- * link to the full post. A post missing in the page language is shown in
- * Russian and marked lang="ru" so screen readers pronounce it correctly.
+ * A post missing in the page language is shown in Russian and marked
+ * lang="ru", so screen readers pronounce it correctly.
  */
 function NewsCard({
   item,

@@ -1,7 +1,4 @@
-/**
- * School facts in one place. Update contacts, address and links here;
- * every component, the SEO tags and the structured data read from this file.
- */
+// School facts for every component, the SEO tags and the structured data.
 export const school = {
   phone: "+1 (403) 614-0284",
   phoneHref: "tel:+14036140284",
@@ -22,14 +19,10 @@ export const school = {
   /** Leave empty until the school has a real Instagram account; the icon is hidden while empty. */
   instagram: "",
   library: "https://www.libib.com/u/kolibrischool",
-  logo: "/kolibriImageCanva.jpg",
+  logo: "/logo.webp",
 } as const;
 
-/**
- * Link that opens a WhatsApp chat with the school, optionally with a
- * pre-filled message (e.g. a library registration request). The message is
- * URL-encoded, so quotes, «» and line breaks can't break the link.
- */
+/** The message is URL-encoded, so quotes, «» and line breaks can't break the link. */
 export function whatsappLink(message?: string): string {
   return message
     ? `${school.whatsapp}?text=${encodeURIComponent(message)}`
