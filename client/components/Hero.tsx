@@ -34,7 +34,7 @@ export default function Hero() {
   ];
 
   return (
-    <section id="top" className="px-4 pb-14 pt-12">
+    <section className="px-4 pb-14 pt-12">
       <div className="mx-auto flex max-w-[1120px] flex-wrap items-center gap-10">
         <div className="flex min-w-0 flex-[1_1_420px] flex-col gap-5">
           <p className="self-start rounded-full bg-kolibri-teal-soft px-3 py-1.5 text-sm font-semibold text-kolibri-teal-dark">
@@ -85,7 +85,7 @@ export default function Hero() {
         </div>
       </div>
 
-      <ul className="mx-auto mt-10 grid max-w-[1120px] grid-cols-[repeat(auto-fit,minmax(160px,1fr))] gap-3">
+      <ul className="mx-auto mt-10 grid max-w-[1120px] grid-cols-2 gap-3 lg:grid-cols-4">
         {facts.map(({ Icon, value, label }) => (
           <li
             key={value}

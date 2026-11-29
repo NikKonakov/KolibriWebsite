@@ -54,8 +54,8 @@ shared/                  # Code shared by client, server and configs
 
 ### Prerequisites
 
-- Node.js (v18 or higher)
-- pnpm (preferred) or npm
+- Node.js 20.19+ or 22.12+ (required by Vite 7)
+- pnpm (the version in `packageManager`; `corepack enable` installs it)
 
 ### Installation
 

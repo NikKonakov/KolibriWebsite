@@ -38,7 +38,7 @@ export default function Directions() {
 
   return (
     <Section id="directions" tone="teal" title={t.directions.heading}>
-      <ul className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,300px),1fr))] gap-4">
+      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {DIRECTIONS.map(({ id, Icon, tone }) => (
           <li
             key={id}

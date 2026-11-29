@@ -10,7 +10,6 @@ import { securityHeaders } from "./shared/security-headers";
  */
 export default defineConfig({
   server: {
-    host: "::",
     port: 8080,
     fs: {
       allow: [".", "./client", "./shared"],

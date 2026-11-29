@@ -19,7 +19,7 @@ export default function ReviewsSection() {
       title={t.reviews.heading}
       intro={t.reviews.note}
     >
-      <ul className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,300px),1fr))] gap-4">
+      <ul className="grid gap-4 md:grid-cols-2">
         {t.reviews.items.map((item) => (
           <li key={item.name} className="flex">
             <figure className="flex w-full flex-col gap-3 rounded-[20px] bg-white p-6">

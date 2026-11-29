@@ -381,24 +381,24 @@ const en: Dictionary = {
     heading: "Our programs",
     items: {
       language: {
-        title: "Russian Language & Literature",
+        title: "Russian language and literature",
         text: "Programs for children and teens aged 4.5 to 18.",
       },
       theatre: {
-        title: "Creativity & Theatre",
+        title: "Creativity and theatre",
         text: "Drama classes, stage productions, concerts and creative projects.",
       },
       discovery: {
-        title: "Learning Through Discovery",
+        title: "Learning through discovery",
         text: "Detective quests, hands-on lessons and research projects.",
       },
       books: {
-        title: "The World of Books",
+        title: "The world of books",
         text: "Our own school library, book clubs, literature courses and poetry evenings.",
       },
       teens: {
-        title: "Teen Space",
-        text: "Friendship, group projects, discussions and new friends.",
+        title: "Teen space",
+        text: "Hanging out, group projects, discussions and new friends.",
       },
     },
     library: {
