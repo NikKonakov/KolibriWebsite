@@ -1,6 +1,6 @@
 import { dictionaries } from "@/i18n/translations";
 import { LANG_PATH, LANGS, type Lang } from "@/i18n/detect";
-import { school } from "@/content/school";
+import { school, streetAddress } from "@/content/school";
 
 // So a quote or "<" in a translation can't break or inject markup.
 const esc = (s: string) =>
@@ -62,7 +62,7 @@ export function renderHead(lang: Lang, siteUrl?: string): string {
     email: school.email,
     address: {
       "@type": "PostalAddress",
-      streetAddress: `${a.street}, ${a.unit}`,
+      streetAddress: streetAddress(a),
       addressLocality: a.city,
       addressRegion: a.region,
       postalCode: a.postalCode,

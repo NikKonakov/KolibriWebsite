@@ -1,4 +1,4 @@
-import { site } from "./editable";
+import { site, type SiteContent } from "./editable";
 
 const digits = (phone: string) => phone.replace(/\D/g, "");
 
@@ -10,20 +10,42 @@ function internationalPhone(phone: string): string {
     : `+${d}`;
 }
 
+/**
+ * Contacts and links from content/site.json (edited in Pages CMS). Pages CMS
+ * saves a field exactly as typed, so spaces at its edges are dropped here,
+ * before they reach the links, the email address and the structured data.
+ * The call and WhatsApp links are built from the digits, so nobody types a
+ * link.
+ */
+export function siteFacts(content: SiteContent) {
+  const clean = (value?: string | null) => value?.trim() ?? "";
+  const { address, links } = content;
+  return {
+    phone: clean(content.phone),
+    phoneHref: `tel:+${digits(content.phone)}`,
+    phoneE164: internationalPhone(content.phone),
+    whatsapp: `https://wa.me/${digits(content.whatsapp)}`,
+    email: clean(content.email),
+    address: {
+      street: clean(address.street),
+      /** Office and floor; empty when the school has none. */
+      unit: clean(address.unit),
+      city: clean(address.city),
+      region: clean(address.region),
+      postalCode: clean(address.postalCode),
+      country: "CA",
+    },
+    facebook: clean(links.facebook),
+    google: clean(links.google),
+    /** Empty until the school has an Instagram account: the link is hidden. */
+    instagram: clean(links.instagram),
+    library: clean(links.library),
+  };
+}
+
 // School facts for every component, the SEO tags and the structured data.
-// Contacts and links come from content/site.json (edited in Pages CMS). The
-// call and WhatsApp links are built from the digits, so nobody types a link.
 export const school = {
-  phone: site.phone,
-  phoneHref: `tel:+${digits(site.phone)}`,
-  phoneE164: internationalPhone(site.phone),
-  whatsapp: `https://wa.me/${digits(site.whatsapp)}`,
-  email: site.email,
-  address: { ...site.address, country: "CA" },
-  facebook: site.links.facebook,
-  google: site.links.google,
-  instagram: site.links.instagram,
-  library: site.links.library,
+  ...siteFacts(site),
   /**
    * A GitHub issue form: the site has no server to take reports. It needs a
    * GitHub account, and issues are public, so it asks for no personal details.
@@ -32,6 +54,11 @@ export const school = {
     "https://github.com/NikKonakov/KolibriWebsite/issues/new?template=site-problem.yml",
   logo: "/logo.webp",
 } as const;
+
+/** The street line of the address, with the unit when there is one. */
+export function streetAddress(address: { street: string; unit: string }) {
+  return [address.street, address.unit].filter(Boolean).join(", ");
+}
 
 /** The message is URL-encoded, so quotes, «» and line breaks can't break the link. */
 export function whatsappLink(message?: string): string {

@@ -61,8 +61,12 @@ export default function ContactSection() {
             <span>
               {a.street}
               <br />
-              {a.unit}
-              <br />
+              {a.unit && (
+                <>
+                  {a.unit}
+                  <br />
+                </>
+              )}
               {a.city}, {a.region} {a.postalCode}
             </span>
           </p>

@@ -1,7 +1,9 @@
+import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { render } from "../entry-server";
 import { dictionaries } from "@/i18n/translations";
 import { school } from "@/content/school";
+import { renderHead } from "@/seo/head";
 
 /** Text as React writes it into HTML ("&" → "&amp;", "'" → "&#x27;"…). */
 const escapeHtml = (text: string) =>
@@ -43,6 +45,38 @@ describe.each(pages)("home page $url", ({ url, lang }) => {
     const hrefs = [...html.matchAll(/href="([^"]*)"/g)].map((m) => m[1]);
     for (const href of hrefs) {
       expect(href).toMatch(/^(https:\/\/|tel:|mailto:|\/|#)/);
+    }
+  });
+
+  it("shows the logo once, in the header", () => {
+    const header = html.match(/<header[\s\S]*<\/header>/)?.[0] ?? "";
+    expect(html.split(`src="${school.logo}"`)).toHaveLength(2);
+    expect(header).toContain(`src="${school.logo}"`);
+  });
+
+  it("every local image the page uses exists", () => {
+    // Photos and Facebook images are made by the build, which checks them
+    // (process-photos, fetch-facebook-news); this catches a hand-written
+    // path to a file that isn't in public/.
+    const site = "https://kolibri.example";
+    const image = String.raw`(\/[^"]*\.(?:png|jpe?g|webp|svg|ico))"`;
+    const template = readFileSync(
+      new URL("../../index.html", import.meta.url),
+      "utf8",
+    );
+    const paths = [
+      ...html.matchAll(new RegExp(`<img [^>]*?src="${image}`, "g")),
+      ...template.matchAll(new RegExp(`<link [^>]*?href="${image}`, "g")),
+      ...renderHead(lang, site).matchAll(new RegExp(`${site}${image}`, "g")),
+    ].map((match) => match[1]);
+    const images = [...new Set(paths)].filter(
+      (src) => !/^\/(photos|news)\//.test(src),
+    );
+    expect(images).toContain(school.logo);
+    expect(images).toContain("/og-image.jpg");
+    for (const src of images) {
+      const file = new URL(`../../public${src}`, import.meta.url);
+      expect(existsSync(file), src).toBe(true);
     }
   });
 

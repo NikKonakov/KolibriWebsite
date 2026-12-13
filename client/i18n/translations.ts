@@ -84,7 +84,10 @@ interface UiTexts {
     allNews: string;
     /** Shown instead of cards when no posts were imported. */
     emptyText: string;
+    /** Label of a link to Facebook. */
     readMore: string;
+    /** Label of a link to another site (an announcement's link). */
+    moreLink: string;
     /** Shown when some posts exist only in the other language. */
     otherLanguageNote?: string;
   };
@@ -177,6 +180,7 @@ const ru: UiTexts = {
     emptyText:
       "Свежие новости, фото с праздников и анонсы мы публикуем на нашей странице в Facebook.",
     readMore: "Читать в Facebook",
+    moreLink: "Подробнее",
   },
   reviews: {
     heading: "Что говорят родители",
@@ -249,6 +253,7 @@ const en: UiTexts = {
     emptyText:
       "We post the latest news, event photos and announcements on our Facebook page.",
     readMore: "Read on Facebook",
+    moreLink: "Read more",
     otherLanguageNote: "Posts from our Facebook page are in Russian.",
   },
   reviews: {

@@ -2,11 +2,12 @@
  * First build step: checks content/*.json, the files the school edits in
  * Pages CMS, and the photo folder before anything is built.
  *
- * - Errors (a missing text, a broken link, a list too long, a photo that
- *   isn't there) mean a broken or unsafe page: the build stops with a list
- *   of what to fix, and Vercel keeps the last good version of the site online.
+ * - Errors (a missing text, a broken link, a list too long, a hero photo
+ *   that isn't there) mean a broken or unsafe page: the build stops with a
+ *   list of what to fix, and Vercel keeps the last good version online.
  * - Warnings (an odd number of photos, an announcement too long for its
- *   card, a file the site doesn't use) are only listed: the page still works.
+ *   card, a gallery photo gone from the library, a file the site doesn't
+ *   use) are only listed: the page still works, the build goes on.
  *
  * Each message starts with the Pages CMS form to fix it in. Run it on its
  * own with `pnpm check-content`. The rules are in scripts/lib/content.mjs.

@@ -1,6 +1,10 @@
 import type { Lang } from "@/i18n/detect";
-import { announcements } from "./editable";
-import { photoFile } from "./photos";
+import {
+  announcements,
+  type AnnouncementContent,
+  type Localized,
+} from "./editable";
+import { hasPhoto, photoFile } from "./photos";
 
 export interface NewsItem {
   /** ISO date, e.g. "2026-09-06" */
@@ -16,6 +20,25 @@ export interface NewsItem {
 export const isInLanguage = (item: NewsItem, lang: Lang) =>
   Boolean(item.title?.[lang] || item.text[lang]);
 
+/**
+ * The label of a card's link: «Читать в Facebook» for a link to Facebook
+ * (facebook.com or a subdomain), «Подробнее» for another site, which an
+ * announcement may link to.
+ */
+export function linkLabel(
+  link: string,
+  texts: { readMore: string; moreLink: string },
+): string {
+  let host = "";
+  try {
+    host = new URL(link).hostname;
+  } catch {
+    // Not a link: the content check stops the build before it gets here.
+  }
+  const facebook = host === "facebook.com" || host.endsWith(".facebook.com");
+  return facebook ? texts.readMore : texts.moreLink;
+}
+
 // Written at build time by scripts/fetch-facebook-news.mjs. Missing in dev
 // until you run `pnpm news` with FB_PAGE_TOKEN set; the list is then empty.
 const generated = import.meta.glob<NewsItem[]>("./news.generated.json", {
@@ -24,23 +47,41 @@ const generated = import.meta.glob<NewsItem[]>("./news.generated.json", {
 });
 const fromFacebook: NewsItem[] = Object.values(generated)[0] ?? [];
 
-/** Pages CMS saves an empty field as "": treat it as missing. */
-const filled = (value?: string) => value?.trim() || undefined;
+/** Pages CMS saves an empty field as "" (or null): treat it as missing. */
+const filled = (value?: string | null) => value?.trim() || undefined;
 
-// Announcements added in Pages CMS (content/announcements.json), e.g. news
-// that isn't on Facebook. The content check requires a Russian title, so
-// every card has one.
-const manualNews: NewsItem[] = announcements.items.map((item) => ({
-  date: item.date,
-  title: { ru: filled(item.title.ru), en: filled(item.title.en) },
-  text: { ru: filled(item.text.ru), en: filled(item.text.en) },
-  ...(item.photo ? { image: photoFile(item.photo).src } : {}),
-  ...(filled(item.link) ? { link: filled(item.link) } : {}),
-}));
+/**
+ * A news card for an announcement added in Pages CMS
+ * (content/announcements.json), e.g. news that isn't on Facebook. The
+ * content check requires a Russian title, so every card has one.
+ *
+ * English only when both the title and the text are translated: otherwise
+ * the English page shows the whole card in Russian, marked lang="ru", as it
+ * shows Facebook posts. A photo gone from content/photos/ is left out.
+ */
+export function announcementNews(item: AnnouncementContent): NewsItem {
+  const english = Boolean(filled(item.title.en) && filled(item.text.en));
+  const texts = (value: Localized) => ({
+    ru: filled(value.ru),
+    ...(english ? { en: filled(value.en) } : {}),
+  });
+  const photo = filled(item.photo);
+  const link = filled(item.link);
+  return {
+    date: item.date,
+    title: texts(item.title),
+    text: texts(item.text),
+    ...(photo && hasPhoto(photo) ? { image: photoFile(photo).src } : {}),
+    ...(link ? { link } : {}),
+  };
+}
 
 /** Cards in the News section at most: the latest posts and announcements. */
 export const MAX_NEWS = 6;
 
-export const news: NewsItem[] = [...manualNews, ...fromFacebook]
+export const news: NewsItem[] = [
+  ...announcements.items.map(announcementNews),
+  ...fromFacebook,
+]
   .sort((a, b) => b.date.localeCompare(a.date))
   .slice(0, MAX_NEWS);

@@ -23,6 +23,9 @@ export default function GallerySection() {
   const current = gallery[index];
   const step = (delta: number) => setIndex((i) => (i + delta + count) % count);
   const lastClass = lastPhotoClass(count);
+  // Photos gone from the library are left out (client/content/gallery.ts);
+  // with none left, no heading over an empty grid.
+  if (count === 0) return null;
 
   return (
     <Section id="gallery" tone="white" title={t.gallery.heading}>

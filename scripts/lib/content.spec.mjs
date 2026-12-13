@@ -212,17 +212,49 @@ describe("validateContent", () => {
     }
   });
 
-  it("requires photos from the photo library", () => {
+  it("requires photos from the photo library, and the hero photo in it", () => {
     const { errors } = checkWith((f) => {
-      f["gallery.json"].items[0].photo = "/photos/missing.jpg";
+      f["hero.json"].photo = "/photos/missing.jpg";
+      f["gallery.json"].items[0].photo = "";
       f["gallery.json"].items[1].photo = "/gallery/old.webp";
-      f["hero.json"].photo = "";
     });
     expect(errors).toEqual([
-      "«Главный экран» (content/hero.json): photo has no photo; choose one",
-      "«Фотогалерея» (content/gallery.json): items[1].photo uses missing.jpg, which is not in the «Фото» library (content/photos); choose another photo or upload it again",
+      "«Главный экран» (content/hero.json): photo uses missing.jpg, which is not in the «Фото» library (content/photos); choose another photo or upload it again",
+      "«Фотогалерея» (content/gallery.json): items[1].photo has no photo; choose one",
       "«Фотогалерея» (content/gallery.json): items[2].photo is not a photo from the «Фото» library; choose it again",
     ]);
+    expect(
+      checkWith((f) => {
+        f["hero.json"].photo = "";
+      }).errors,
+    ).toEqual([
+      "«Главный экран» (content/hero.json): photo has no photo; choose one",
+    ]);
+  });
+
+  it("only warns about a gallery or news photo gone from the library: the page leaves it out", () => {
+    const { errors, warnings } = checkWith((f) => {
+      f["gallery.json"].items[1].photo = "/photos/gone.jpg";
+      f["announcements.json"].items = [
+        announcement((item) => {
+          item.photo = "/photos/gone.jpg";
+        }),
+      ];
+    });
+    expect(errors).toEqual([]);
+    expect(warnings).toEqual([
+      "«Фотогалерея» (content/gallery.json): items[2].photo uses gone.jpg, which is not in the «Фото» library (content/photos), so the page leaves this photo out; choose another photo or upload it again",
+      "«Фотогалерея» (content/gallery.json): items has 1 photo to show, an odd number: on phones the last one sits alone in its row; add or remove a photo",
+      "«Объявления» (content/announcements.json): items[1].photo uses gone.jpg, which is not in the «Фото» library (content/photos), so the card shows no photo; choose another photo or upload it again",
+    ]);
+    const allGone = checkWith((f) => {
+      for (const item of f["gallery.json"].items)
+        item.photo = "/photos/gone.jpg";
+    });
+    expect(allGone.errors).toEqual([]);
+    expect(allGone.warnings.at(-1)).toBe(
+      "«Фотогалерея» (content/gallery.json): items has no photo left in the «Фото» library, so the page hides the gallery; upload the photos again",
+    );
   });
 
   it("checks icons, badge colours, list sizes and dates", () => {
@@ -272,14 +304,14 @@ describe("validateContent", () => {
           item.text.ru = longText.join("\n");
         }),
       ];
-      f["hero.json"].kicker = text("Школа", "School");
+      f["hero.json"].subtitle = text("Школа", "School");
       f["levels.json"].items[0].badge.de = "1";
     });
     expect(errors).toEqual([]);
     expect(warnings).toEqual([
-      "«Главный экран» (content/hero.json): kicker is not used by the site; delete it from the file",
+      "«Главный экран» (content/hero.json): subtitle is not used by the site; delete it from the file",
       "«Уровни классов» (content/levels.json): items[1].badge.de is not used by the site; delete it from the file",
-      "«Фотогалерея» (content/gallery.json): items has 3 photos, an odd number: on phones the last one sits alone in its row; add or remove a photo",
+      "«Фотогалерея» (content/gallery.json): items has 3 photos to show, an odd number: on phones the last one sits alone in its row; add or remove a photo",
       expect.stringMatching(
         /^«Объявления» \(content\/announcements\.json\): items\[1\]\.text \(ru\) is longer than a news card shows .*, so the card ends at «.*Строка 5…»; shorten it$/s,
       ),
@@ -317,14 +349,14 @@ describe("unusedFiles", () => {
           ...Object.keys(SCHEMA),
           "photos",
           "thumbs",
-          "why-us.json",
+          "old-page.json",
           ".DS_Store",
         ],
         photos: ["stage.webp", "class.jpg"],
         thumbs: ["stage.webp", "class.webp", "old.webp", "class.png"],
       }),
     ).toEqual([
-      "content/why-us.json is not used by the site; delete it",
+      "content/old-page.json is not used by the site; delete it",
       "content/thumbs/old.webp belongs to no photo in content/photos, so the site doesn't use it; delete it",
       "content/thumbs/class.png belongs to no photo in content/photos, so the site doesn't use it; delete it",
     ]);

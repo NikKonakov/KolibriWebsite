@@ -12,7 +12,7 @@
  *
  * Pure functions, no file access: all of it is unit-tested (content.spec.mjs).
  */
-import { collapseBlankLines, excerpt, MAX_TEXT } from "./news.mjs";
+import { cardText, collapseBlankLines, MAX_TEXT } from "./news.mjs";
 import {
   PHOTO_LIBRARY,
   baseName,
@@ -70,7 +70,8 @@ const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 // --- Rule builders: each describes one kind of field. ---
 // `warn` (optional) returns a problem that leaves the page working, e.g. a
-// text the page cuts short; it is listed as a warning.
+// text the page cuts short; it is listed as a warning. A list's or an
+// object's `warn` also gets the check's context (the photos in the library).
 
 /**
  * Text in Russian and English. English is required too, except where the
@@ -92,8 +93,17 @@ const email = () => ({ type: "email" });
 const phone = () => ({ type: "phone" });
 /** A web link; only https:// is allowed. */
 const httpsUrl = ({ required = true } = {}) => ({ type: "url", required });
-/** A photo from content/photos/, written by Pages CMS as "/photos/<file>". */
-const photo = ({ required = true } = {}) => ({ type: "photo", required });
+/**
+ * A photo from content/photos/, written by Pages CMS as "/photos/<file>".
+ * `missing` says what the page does without the file, when it can leave the
+ * photo out: then a photo gone from the library is only a warning. Without
+ * it (the hero photo) the page would show a broken image: an error.
+ */
+const photo = ({ required = true, missing } = {}) => ({
+  type: "photo",
+  required,
+  missing,
+});
 const choice = (values) => ({ type: "choice", values });
 /** A calendar day, "YYYY-MM-DD". */
 const day = () => ({ type: "date" });
@@ -121,11 +131,22 @@ const isBlank = (value) =>
   value === null ||
   (typeof value === "string" && !value.trim());
 
-/** Phones show the gallery in two columns: an odd count leaves one photo alone. */
-const oddCount = (items) =>
-  items.length % 2
-    ? `has ${items.length} photos, an odd number: on phones the last one sits alone in its row; add or remove a photo`
+/**
+ * Phones show the gallery two abreast, so an odd number of photos leaves the
+ * last one alone in its row. Photos gone from the library don't count: the
+ * page leaves them out, and hides the gallery when none are left.
+ */
+function oddCount(items, { photos }) {
+  const shown = items.filter((item) =>
+    photos.has(photoFileName(item.photo)),
+  ).length;
+  if (shown === 0) {
+    return `has no photo left in the «${PHOTO_LIBRARY}» library, so the page hides the gallery; upload the photos again`;
+  }
+  return shown % 2
+    ? `has ${shown} ${shown === 1 ? "photo" : "photos"} to show, an odd number: on phones the last one sits alone in its row; add or remove a photo`
     : undefined;
+}
 
 /** The last words of `text`, about 40 characters, on one line. */
 function lastWords(text) {
@@ -136,13 +157,12 @@ function lastWords(text) {
 }
 
 /**
- * A news card shows about five lines (scripts/lib/news.mjs); the page cuts
- * a longer announcement as it cuts a Facebook post.
+ * A news card shows about five lines; the page cuts a longer announcement
+ * as it cuts a Facebook post (cardText in scripts/lib/news.mjs).
  */
 function cutOnCard(text) {
-  const written = collapseBlankLines(text);
-  const shown = excerpt(written);
-  return shown === written
+  const shown = cardText(text);
+  return shown === collapseBlankLines(text)
     ? undefined
     : `is longer than a news card shows (5 lines of about 36 characters; a line break starts a new line), so the card ends at «${lastWords(shown)}»; shorten it`;
 }
@@ -210,9 +230,15 @@ export const SCHEMA = {
   }),
   "gallery.json": object({
     // Two at least: one photo would sit alone in the two-column phone grid.
-    items: list(object({ photo: photo(), alt: localized(150) }), 2, 40, {
-      warn: oddCount,
-    }),
+    items: list(
+      object({
+        photo: photo({ missing: "the page leaves this photo out" }),
+        alt: localized(150),
+      }),
+      2,
+      40,
+      { warn: oddCount },
+    ),
   }),
   "announcements.json": object({
     items: list(
@@ -221,7 +247,10 @@ export const SCHEMA = {
           date: day(),
           title: localized(100, { requireEnglish: false }),
           text: localized(MAX_TEXT, { requireEnglish: false, warn: cutOnCard }),
-          photo: photo({ required: false }),
+          photo: photo({
+            required: false,
+            missing: "the card shows no photo",
+          }),
           link: httpsUrl({ required: false }),
         },
         { warn: halfTranslated },
@@ -259,7 +288,8 @@ function check(value, rule, at, ctx) {
   const warn = (problem) => ctx.warnings.push(`${where} ${problem}`);
   /** Runs `rule.warn` only on a value without errors: those come first. */
   const warnIfValid = (errorsBefore) => {
-    const problem = ctx.errors.length === errorsBefore && rule.warn?.(value);
+    const problem =
+      ctx.errors.length === errorsBefore && rule.warn?.(value, ctx);
     if (problem) warn(problem);
   };
   const tooLong = (text) =>
@@ -338,9 +368,10 @@ function check(value, rule, at, ctx) {
           `is not a photo from the «${PHOTO_LIBRARY}» library; choose it again`,
         );
       } else if (!ctx.photos.has(file)) {
-        fail(
-          `uses ${file}, which is not in the «${PHOTO_LIBRARY}» library (content/photos); choose another photo or upload it again`,
-        );
+        const gone = `uses ${file}, which is not in the «${PHOTO_LIBRARY}» library (content/photos)`;
+        const fix = "choose another photo or upload it again";
+        if (rule.missing) warn(`${gone}, so ${rule.missing}; ${fix}`);
+        else fail(`${gone}; ${fix}`);
       }
       return;
     }
@@ -398,7 +429,7 @@ function check(value, rule, at, ctx) {
 }
 
 /**
- * Keys in `value` that `rule` doesn't describe, e.g. ["kicker",
+ * Keys in `value` that `rule` doesn't describe, e.g. ["subtitle",
  * "items[2].note"]. The forms never write them, but they keep any that are
  * already there (merge in .pages.yml), so a field removed from the forms
  * must also be deleted from the file by hand.

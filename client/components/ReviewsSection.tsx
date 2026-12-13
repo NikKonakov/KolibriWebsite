@@ -19,8 +19,8 @@ export default function ReviewsSection() {
       intro={t.reviews.note}
     >
       <ul className={gridClass(t.reviews.items.length, GRIDS.reviews)}>
-        {t.reviews.items.map((item) => (
-          <li key={item.name} className="flex">
+        {t.reviews.items.map((item, i) => (
+          <li key={i} className="flex">
             <figure className="flex w-full flex-col gap-3 rounded-[20px] bg-white p-6">
               <span
                 aria-hidden="true"

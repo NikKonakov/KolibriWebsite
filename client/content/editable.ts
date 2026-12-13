@@ -2,6 +2,7 @@
  * The content the school edits in Pages CMS: the JSON files in content/,
  * with the forms described in .pages.yml. Every build checks these files
  * first (scripts/check-content.mjs), so their shape can be trusted here.
+ * Announcement texts arrive cut to their news card (vite.config.ts).
  *
  * Texts sit in both languages side by side. The content check requires
  * English everywhere but in announcements (see news.ts); localize() still
@@ -19,7 +20,7 @@ import announcementsJson from "../../content/announcements.json";
 /** A text in Russian and English (an announcement may lack English). */
 export interface Localized {
   ru: string;
-  en?: string;
+  en?: string | null;
 }
 
 /** A card: an icon name (client/lib/icons.ts), a title and a short text. */
@@ -42,7 +43,8 @@ export interface SiteContent {
   email: string;
   address: {
     street: string;
-    unit: string;
+    /** Office and floor; may be empty. */
+    unit?: string | null;
     city: string;
     region: string;
     postalCode: string;
@@ -50,7 +52,7 @@ export interface SiteContent {
   links: {
     facebook: string;
     /** Empty until the school has an Instagram account: the link is hidden. */
-    instagram: string;
+    instagram?: string | null;
     /** The school's Google Business Profile (map, directions, reviews). */
     google: string;
     library: string;
@@ -98,21 +100,29 @@ export interface AnnouncementContent {
   date: string;
   title: Localized;
   text: Localized;
-  photo?: string;
-  link?: string;
+  photo?: string | null;
+  link?: string | null;
 }
 
-export const site: SiteContent = siteJson;
-export const hero: HeroContent = heroJson;
-export const programs: {
+// Cast, not inferred: TypeScript would check each file's current values
+// against these types, so a save the content check accepts but the types
+// don't foresee (a field cleared to null, say) would fail the typecheck in
+// CI. The content check guarantees these shapes instead; keep the types,
+// SCHEMA and the forms in step.
+export const site = siteJson as unknown as SiteContent;
+export const hero = heroJson as unknown as HeroContent;
+export const programs = programsJson as unknown as {
   items: CardContent[];
   library: { title: Localized; text: Localized };
-} = programsJson;
-export const levels: { items: LevelContent[] } = levelsJson;
-export const reviews: { items: ReviewContent[] } = reviewsJson;
-export const galleryContent: { items: GalleryItemContent[] } = galleryJson;
-export const announcements: { items: AnnouncementContent[] } =
-  announcementsJson;
+};
+export const levels = levelsJson as unknown as { items: LevelContent[] };
+export const reviews = reviewsJson as unknown as { items: ReviewContent[] };
+export const galleryContent = galleryJson as unknown as {
+  items: GalleryItemContent[];
+};
+export const announcements = announcementsJson as unknown as {
+  items: AnnouncementContent[];
+};
 
 /** The text in `lang`, or the Russian text if the translation is missing. */
 export function localize(value: Localized, lang: Lang): string {

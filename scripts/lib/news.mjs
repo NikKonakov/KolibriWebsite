@@ -187,6 +187,15 @@ export function excerpt(text, max = MAX_TEXT) {
 }
 
 /**
+ * The text of an announcement's card (content/announcements.json), cut like
+ * a Facebook post's: without blank lines, within the card's five lines.
+ * vite.config.ts applies it when the site imports the file.
+ */
+export function cardText(text) {
+  return excerpt(collapseBlankLines(text));
+}
+
+/**
  * Returns the value only if it's a valid https:// URL, otherwise undefined.
  * Links on the page come from a third party (Facebook), so a malformed or
  * "javascript:" value must never reach an href.

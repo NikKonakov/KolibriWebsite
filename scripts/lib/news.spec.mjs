@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   MAX_TEXT,
+  cardText,
   collapseBlankLines,
   excerpt,
   imageFileName,
@@ -228,6 +229,30 @@ describe("excerpt", () => {
       expect(short.length).toBeLessThanOrEqual(max);
       expect(endsBetweenWords(LONG_TEXT, short), short).toBe(true);
     }
+  });
+});
+
+describe("cardText", () => {
+  it("drops an announcement's blank lines and cuts it to its card", () => {
+    const lines = [
+      "Первая строка.",
+      "Вторая строка.",
+      "Третья строка.",
+      "Четвёртая строка.",
+      "Пятая строка.",
+      "Шестая строка.",
+    ];
+    expect(cardText(` ${lines[0]}\n\n\n${lines[1]}\n`)).toBe(
+      `${lines[0]}\n${lines[1]}`,
+    );
+    // Five lines fill the card: the sixth is left out.
+    expect(cardText(lines.join("\n\n"))).toBe(lines.slice(0, 5).join("\n"));
+  });
+
+  it("leaves a text it has cut as it is", () => {
+    const once = cardText("слово ".repeat(100));
+    expect(once.endsWith("слово…")).toBe(true);
+    expect(cardText(once)).toBe(once);
   });
 });
 
