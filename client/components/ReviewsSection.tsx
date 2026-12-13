@@ -6,6 +6,9 @@ import { school } from "@/content/school";
 
 export default function ReviewsSection() {
   const { t } = useI18n();
+  // The school may remove every review in Pages CMS. A heading over no
+  // reviews looks broken, and no menu link points here, so leave it out.
+  if (t.reviews.items.length === 0) return null;
 
   return (
     <Section

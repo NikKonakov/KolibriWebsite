@@ -11,6 +11,9 @@ describe("photo file names", () => {
     expect(isPhotoFile("concert-stage.webp")).toBe(true);
     expect(isPhotoFile("IMG_2041.JPG")).toBe(true);
     expect(isPhotoFile("photo.png")).toBe(true);
+    // rename: random in .pages.yml: 24 hex characters and the lowercased
+    // extension (Pages CMS, src/lib/media-upload-name.ts).
+    expect(isPhotoFile("5f2b9c0e1a3d4b6c7e8f9a0b.jpg")).toBe(true);
   });
 
   it("refuses other files, odd names and names that clash with thumbnails", () => {

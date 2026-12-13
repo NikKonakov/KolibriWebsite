@@ -62,14 +62,16 @@ To check a production build: `pnpm build`, then `npx vite preview`. It sends the
 | «Уровни классов»           | `levels.json`        | 1 to 6 level cards                                                   |
 | «Фотогалерея»              | `gallery.json`       | 2 to 40 "School life" photos with descriptions, in page order        |
 | «Объявления»               | `announcements.json` | Up to 10 news items that aren't on Facebook, shown with the posts    |
-| «Отзывы родителей»         | `reviews.json`       | Up to 12 parents' reviews                                            |
+| «Отзывы родителей»         | `reviews.json`       | Up to 12 parents' reviews; with none, the section is hidden          |
 | «Контакты и ссылки»        | `site.json`          | Phone, WhatsApp, email, address, links, the title and text in Google |
 
 - **Texts** sit in Russian and English side by side. An empty English field shows the Russian text on the English page, and the build log lists it.
-- **Photos** (JPG, PNG or WebP) are stored in `content/photos/`. The site shows only copies made by the build: at most 1600 px, plus a 600×600 square for the gallery, both without metadata such as the place where the photo was taken. A hand-made square in `content/thumbs/<name>.webp` replaces the automatic crop.
+- **Photos** (JPG, PNG or WebP) are stored in `content/photos/` under a generated name of 24 letters and digits, so two uploads never clash. The site shows only copies made by the build: at most 1600 px, plus a 600×600 square for the gallery, both without metadata such as the place where the photo was taken. A hand-made square in `content/thumbs/<name>.webp` replaces the automatic crop.
 - **Uploaded photos are public**: the original file stays in this public repository, with the camera location if it has one. Turn off location for the phone's camera, or remove it from the photo, before uploading.
 - **The content check**: `scripts/check-content.mjs` runs first in every build. A missing Russian text, a link that doesn't start with https://, a photo that isn't in `content/photos/`, a text over its limit or a list with too many or too few entries stops the build, and the last good version stays online. The forms refuse most of these before saving.
-- **If the site didn't change** a few minutes after a save, the build stopped. In Vercel, open the project's Deployments and the failed one's build log: after "Content check failed" it lists what to fix. Fix it in Pages CMS and save again.
+- **If the site didn't change** a few minutes after a save, the build stopped. In Vercel, open the project's Deployments and the failed one's build log, or in GitHub the failed "Checks" run of the save: after "Content check failed" it lists what to fix. Fix it in Pages CMS and save again.
+- **«Обновить новости из Facebook»**: a button in the Pages CMS sidebar (`actions` in `.pages.yml`) that runs the "Refresh Facebook news" workflow at once, instead of waiting for the morning run. It needs the `VERCEL_DEPLOY_HOOK` secret ([Facebook news](#facebook-news), step 6).
+- **Checks on GitHub**: `.github/workflows/ci.yml` runs the content check, TypeScript, the tests and a full build on every push to `main`, Pages CMS saves included, and on every pull request. A failed check marks the commit in GitHub but doesn't stop Vercel, whose own build runs the same content check.
 
 One-time setup (by someone who manages this repository):
 
@@ -86,7 +88,7 @@ One-time setup (by someone who manages this repository):
   sentence too long for a title stops at a comma and goes on in the text
   after "…".
 - One-line posts under 80 characters, usually reel captions, are skipped.
-- A GitHub Action rebuilds the site every morning, so new posts appear within a day.
+- A GitHub Action rebuilds the site every morning, so new posts appear within a day. The «Обновить новости из Facebook» button in Pages CMS runs it at once.
 
 One-time setup (about 30 minutes, by someone who manages the Page):
 

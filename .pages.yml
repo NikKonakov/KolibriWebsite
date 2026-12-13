@@ -13,7 +13,9 @@ media:
     input: content/photos
     output: /photos
     extensions: [jpg, jpeg, png, webp]
-    rename: safe
+    # Generated names: 24 hex characters and the extension. Names made from
+    # the original would clash: every «Фото.jpg» would become "file.jpg".
+    rename: random
 
 settings:
   content:
@@ -21,6 +23,16 @@ settings:
     # merging, Pages CMS also drops empty texts and lists, so deleting the
     # last announcement would remove "items" and break the build.
     merge: true
+
+# Buttons in the Pages CMS sidebar; each starts a GitHub Actions workflow.
+actions:
+  - name: refresh-news
+    label: Обновить новости из Facebook
+    workflow: refresh-news.yml
+    confirm:
+      title: Обновить новости?
+      message: Сайт пересоберётся и через несколько минут покажет новые посты из Facebook.
+      button: Обновить
 
 # Texts in two languages, by size. English may stay empty: the English page
 # then shows the Russian text until a translation is added.

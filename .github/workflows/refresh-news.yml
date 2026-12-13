@@ -5,7 +5,16 @@ name: Refresh Facebook news
 on:
   schedule:
     - cron: "17 13 * * *" # every day at 13:17 UTC = 6:17 Calgary (MST)
-  workflow_dispatch: # "Run workflow" button for an instant refresh
+  # Instant refresh: the "Run workflow" button in GitHub, or the
+  # «Обновить новости из Facebook» button in Pages CMS (.pages.yml). Pages CMS
+  # always sends a "payload" input, so it must be declared. The job never
+  # reads it: it's text from outside and has no reason to reach a shell.
+  workflow_dispatch:
+    inputs:
+      payload:
+        description: Sent by Pages CMS; not used
+        required: false
+        type: string
 
 # The job only calls a URL: it needs no access to the repository itself.
 permissions: {}
