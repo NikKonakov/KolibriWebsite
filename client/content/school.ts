@@ -1,24 +1,29 @@
+import { site } from "./editable";
+
+const digits = (phone: string) => phone.replace(/\D/g, "");
+
+// schema.org wants "+1-403-614-0284" for a North American number.
+function internationalPhone(phone: string): string {
+  const d = digits(phone);
+  return d.length === 11 && d.startsWith("1")
+    ? `+1-${d.slice(1, 4)}-${d.slice(4, 7)}-${d.slice(7)}`
+    : `+${d}`;
+}
+
 // School facts for every component, the SEO tags and the structured data.
+// Contacts and links come from content/site.json (edited in Pages CMS). The
+// call and WhatsApp links are built from the digits, so nobody types a link.
 export const school = {
-  phone: "+1 (403) 614-0284",
-  phoneHref: "tel:+14036140284",
-  phoneE164: "+1-403-614-0284",
-  whatsapp: "https://wa.me/14036140284",
-  email: "kolibrischool1@gmail.com",
-  address: {
-    street: "10325 Bonaventure Dr SE",
-    unit: "Unit 408, Floor 4",
-    city: "Calgary",
-    region: "AB",
-    postalCode: "T2J 0P8",
-    country: "CA",
-  },
-  facebook: "https://www.facebook.com/profile.php?id=100023570652523",
-  /** The school's Google Business Profile (map, directions, reviews). */
-  google: "https://share.google/T9zxHCx3SHUTZM9sc",
-  /** Leave empty until the school has a real Instagram account; the icon is hidden while empty. */
-  instagram: "",
-  library: "https://www.libib.com/u/kolibrischool",
+  phone: site.phone,
+  phoneHref: `tel:+${digits(site.phone)}`,
+  phoneE164: internationalPhone(site.phone),
+  whatsapp: `https://wa.me/${digits(site.whatsapp)}`,
+  email: site.email,
+  address: { ...site.address, country: "CA" },
+  facebook: site.links.facebook,
+  google: site.links.google,
+  instagram: site.links.instagram,
+  library: site.links.library,
   /**
    * A GitHub issue form: the site has no server to take reports. It needs a
    * GitHub account, and issues are public, so it asks for no personal details.

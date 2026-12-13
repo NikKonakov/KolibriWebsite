@@ -1,4 +1,6 @@
 import type { Lang } from "@/i18n/detect";
+import { announcements } from "./editable";
+import { photoFile } from "./photos";
 
 export interface NewsItem {
   /** ISO date, e.g. "2026-09-06" */
@@ -22,18 +24,19 @@ const generated = import.meta.glob<NewsItem[]>("./news.generated.json", {
 });
 const fromFacebook: NewsItem[] = Object.values(generated)[0] ?? [];
 
-/**
- * News added by hand (optional), e.g. an announcement that isn't on Facebook.
- *
- * {
- *   date: "2026-09-06",
- *   title: { ru: "Начало учебного года", en: "The school year starts" },
- *   text: { ru: "Ждём всех в субботу…", en: "See you all on Saturday…" },
- *   image: "/news/2026-09-06.webp", // optional, put the file in /public/news/
- *   link: "https://www.facebook.com/…", // optional
- * },
- */
-const manualNews: NewsItem[] = [];
+/** Pages CMS saves an empty field as "": treat it as missing. */
+const filled = (value?: string) => value?.trim() || undefined;
+
+// Announcements added in Pages CMS (content/announcements.json), e.g. news
+// that isn't on Facebook. The content check requires a Russian title, so
+// every card has one.
+const manualNews: NewsItem[] = announcements.items.map((item) => ({
+  date: item.date,
+  title: { ru: filled(item.title.ru), en: filled(item.title.en) },
+  text: { ru: filled(item.text.ru), en: filled(item.text.en) },
+  ...(item.photo ? { image: photoFile(item.photo).src } : {}),
+  ...(filled(item.link) ? { link: filled(item.link) } : {}),
+}));
 
 export const news: NewsItem[] = [...manualNews, ...fromFacebook]
   .sort((a, b) => b.date.localeCompare(a.date))

@@ -4,10 +4,11 @@ As of 2026-12-13
 
 1. [Start here](#start-here): requirements and commands
 2. [Where things live](#where-things-live): texts, facts and photos
-3. [Facebook news](#facebook-news): token setup and daily refresh
-4. [Problem reports](#problem-reports): the footer link to a GitHub issue form
-5. [Deployment](#deployment): how Vercel builds the site
-6. [Security](#security): the rules in short
+3. [Editing in Pages CMS](#editing-in-pages-cms): the school's forms, photos and the content check
+4. [Facebook news](#facebook-news): token setup and daily refresh
+5. [Problem reports](#problem-reports): the footer link to a GitHub issue form
+6. [Deployment](#deployment): how Vercel builds the site
+7. [Security](#security): the rules in short
 
 Related: [AGENTS.md](AGENTS.md), the rules for changing the code.
 
@@ -21,30 +22,61 @@ Requirements: Node.js 20.19+ or 22.12+ (Vite 7) and pnpm (`corepack enable` inst
 - [ ] `pnpm dev`: the site on http://localhost:8080
 - [ ] Before a pull request: `pnpm typecheck` and `pnpm test`
 
-| Command          | What it does                                                     |
-| ---------------- | ---------------------------------------------------------------- |
-| `pnpm dev`       | Development server with hot reload                               |
-| `pnpm build`     | Facebook news, the bundles, then prerendered pages in `dist/spa` |
-| `pnpm news`      | Only the Facebook news step (needs `FB_PAGE_TOKEN`)              |
-| `pnpm test`      | Unit tests (Vitest)                                              |
-| `pnpm typecheck` | TypeScript, strict mode                                          |
-| `pnpm format`    | Prettier                                                         |
+| Command              | What it does                                                                            |
+| -------------------- | --------------------------------------------------------------------------------------- |
+| `pnpm dev`           | Prepares the photos, then the development server with hot reload                        |
+| `pnpm build`         | Content check, photos, Facebook news, the bundles, then prerendered pages in `dist/spa` |
+| `pnpm check-content` | Only the content check of `content/*.json`                                              |
+| `pnpm photos`        | Only the photo step: `content/photos/` → `public/photos/`                               |
+| `pnpm news`          | Only the Facebook news step (needs `FB_PAGE_TOKEN`)                                     |
+| `pnpm test`          | Unit tests (Vitest)                                                                     |
+| `pnpm typecheck`     | TypeScript, strict mode                                                                 |
+| `pnpm format`        | Prettier                                                                                |
 
 To check a production build: `pnpm build`, then `npx vite preview`. It sends the same security headers as Vercel.
 
 ## Where things live
 
-**Every visible text is in `client/i18n/translations.ts`: change Russian and English together.**
+**Texts come from two places, each in Russian and English: the school's content in `content/*.json`, edited in Pages CMS, and the interface texts in `client/i18n/translations.ts`.**
 
-| What                         | Where                                                           |
-| ---------------------------- | --------------------------------------------------------------- |
-| Texts in Russian and English | `client/i18n/translations.ts`; TypeScript checks both match     |
-| Phone, address, links, logo  | `client/content/school.ts`                                      |
-| "School life" photos         | `public/gallery/`, listed in `client/content/gallery.ts`        |
-| News added by hand           | `client/content/news.ts` (optional)                             |
-| Colors and fonts             | `tailwind.config.ts`, the `kolibri` palette                     |
-| Page sections                | `client/components/`, in page order in `client/pages/Index.tsx` |
-| Search engine tags           | `client/seo/head.ts`                                            |
+| What                                    | Where                                                                                      |
+| --------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Hero, programs, levels, reviews         | `content/*.json`, edited in Pages CMS (the forms are in `.pages.yml`)                      |
+| Menu, buttons, headings, notes          | `client/i18n/translations.ts`; TypeScript checks both languages match                      |
+| Phone, address, links, title for Google | `content/site.json` (the form «Контакты и ссылки»)                                         |
+| Logo                                    | `public/logo.webp`, set in `client/content/school.ts`                                      |
+| "School life" photos                    | `content/photos/`, listed in `content/gallery.json`; optional squares in `content/thumbs/` |
+| News added by hand                      | `content/announcements.json` (the form «Объявления»)                                       |
+| Colors and fonts                        | `tailwind.config.ts`, the `kolibri` palette                                                |
+| Page sections                           | `client/components/`, in page order in `client/pages/Index.tsx`                            |
+| Search engine tags                      | `client/seo/head.ts`                                                                       |
+
+## Editing in Pages CMS
+
+**The school edits its texts, photos, announcements and contacts at [app.pagescms.org](https://app.pagescms.org), without a GitHub account. Each save is a commit to this repository, and Vercel publishes it a few minutes later.**
+
+| Form                       | File in `content/`   | What it edits                                                        |
+| -------------------------- | -------------------- | -------------------------------------------------------------------- |
+| «Главный экран»            | `hero.json`          | Headline, text, photo and the four facts under them                  |
+| «Направления и библиотека» | `programs.json`      | 1 to 5 program cards and the library card                            |
+| «Уровни классов»           | `levels.json`        | 1 to 6 level cards                                                   |
+| «Фотогалерея»              | `gallery.json`       | 2 to 40 "School life" photos with descriptions, in page order        |
+| «Объявления»               | `announcements.json` | Up to 10 news items that aren't on Facebook, shown with the posts    |
+| «Отзывы родителей»         | `reviews.json`       | Up to 12 parents' reviews                                            |
+| «Контакты и ссылки»        | `site.json`          | Phone, WhatsApp, email, address, links, the title and text in Google |
+
+- **Texts** sit in Russian and English side by side. An empty English field shows the Russian text on the English page, and the build log lists it.
+- **Photos** (JPG, PNG or WebP) are stored in `content/photos/`. The site shows only copies made by the build: at most 1600 px, plus a 600×600 square for the gallery, both without metadata such as the place where the photo was taken. A hand-made square in `content/thumbs/<name>.webp` replaces the automatic crop.
+- **Uploaded photos are public**: the original file stays in this public repository, with the camera location if it has one. Turn off location for the phone's camera, or remove it from the photo, before uploading.
+- **The content check**: `scripts/check-content.mjs` runs first in every build. A missing Russian text, a link that doesn't start with https://, a photo that isn't in `content/photos/`, a text over its limit or a list with too many or too few entries stops the build, and the last good version stays online. The forms refuse most of these before saving.
+- **If the site didn't change** a few minutes after a save, the build stopped. In Vercel, open the project's Deployments and the failed one's build log: after "Content check failed" it lists what to fix. Fix it in Pages CMS and save again.
+
+One-time setup (by someone who manages this repository):
+
+1. **Install Pages CMS**: sign in at [app.pagescms.org](https://app.pagescms.org) with GitHub and install its GitHub App on this repository only. Open the repository there: the forms come from `.pages.yml`.
+2. **Invite editors**: Pages CMS → Collaborators → Invite collaborator, with their email ([Pages CMS docs](https://pagescms.org/docs/guides/collaborators/)). They sign in with that address and can edit only what `.pages.yml` shows, never the code.
+3. **Failure emails**: in Vercel's notification settings, turn on emails about failed deployments, so a save that didn't go live gets noticed.
+4. **WhatsApp number**: Pages CMS can't change files in `.github/`. When the number changes in «Контакты и ссылки», also change the link in `.github/ISSUE_TEMPLATE/config.yml` ([Problem reports](#problem-reports)).
 
 ## Facebook news
 
@@ -75,7 +107,7 @@ If the token stops working (its creator lost access to the Page or changed their
 
 - Reporters need a free GitHub account. Issues are public, so the form asks for no phone numbers, addresses or children's names.
 - The link works only while the repository is public and has issues turned on.
-- GitHub's own "New issue" page also points questions about classes to the school's WhatsApp. That link is typed by hand in `.github/ISSUE_TEMPLATE/config.yml`: change it together with the number in `client/content/school.ts`.
+- GitHub's own "New issue" page also points questions about classes to the school's WhatsApp. That link is typed by hand in `.github/ISSUE_TEMPLATE/config.yml`: change it together with the number in `content/site.json` («Контакты и ссылки» in Pages CMS).
 
 ## Deployment
 
@@ -94,3 +126,5 @@ If the token stops working (its creator lost access to the Page or changed their
 - Security headers are in `shared/security-headers.ts` and mirrored in `vercel.json`; a test fails if the two differ.
 - Fonts are self-hosted and news photos are downloaded at build time.
 - Facebook data is validated: https links only, images under 5 MB with digit-only file names, a timeout on every request.
+- Content saved in Pages CMS is checked before every build (https links only, photos only from `content/photos/`, length limits) and shown as text, never as HTML.
+- Photos on the site carry no metadata. The uploaded originals are public in the repository: see [Editing in Pages CMS](#editing-in-pages-cms).

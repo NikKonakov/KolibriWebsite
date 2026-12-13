@@ -25,7 +25,9 @@ describe.each(pages)("home page $url", ({ url, lang }) => {
   it("renders the page in its language with exactly one <h1>", () => {
     expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
     expect(html).toContain(escapeHtml(t.hero.title));
-    expect(html).toContain(escapeHtml(t.directions.items.language.title));
+    for (const item of t.directions.items) {
+      expect(html).toContain(escapeHtml(item.title));
+    }
     expect(html).not.toMatch(/undefined|\[object Object\]/);
   });
 
@@ -72,8 +74,6 @@ describe.each(pages)("home page $url", ({ url, lang }) => {
 
   it("pre-fills the library registration message in the page language", () => {
     const encoded = encodeURIComponent(t.directions.library.registerMessage);
-    expect(html).toContain(
-      escapeHtml(`https://wa.me/14036140284?text=${encoded}`),
-    );
+    expect(html).toContain(escapeHtml(`${school.whatsapp}?text=${encoded}`));
   });
 });

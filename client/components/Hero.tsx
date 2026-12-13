@@ -8,15 +8,12 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useI18n } from "@/i18n/LanguageContext";
+import { hero } from "@/content/editable";
+import { photoFile } from "@/content/photos";
 import { school } from "@/content/school";
 import { buttonClass } from "@/lib/button";
 
-// Also in the gallery.
-const HERO_PHOTO = {
-  src: "/gallery/concert-stage.webp",
-  width: 1024,
-  height: 626,
-};
+const HERO_PHOTO = photoFile(hero.photo);
 
 /** First screen, with the page's only <h1>. */
 export default function Hero() {

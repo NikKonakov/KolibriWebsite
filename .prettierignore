@@ -1,1 +1,3 @@
 pnpm-lock.yaml
+# Pages CMS writes these files (.pages.yml); `pnpm format` must not rewrite them.
+/content/

@@ -1,51 +1,30 @@
-import {
-  BookOpen,
-  BookUser,
-  Drama,
-  LibraryBig,
-  LogIn,
-  Search,
-  UserPlus,
-  Users,
-  type LucideIcon,
-} from "lucide-react";
+import { BookUser, LogIn, UserPlus } from "lucide-react";
 import ExternalLink from "./ExternalLink";
 import IconTile from "./IconTile";
 import Section from "./Section";
 import { useI18n } from "@/i18n/LanguageContext";
-import type { DirectionId } from "@/i18n/translations";
 import { school, whatsappLink } from "@/content/school";
 import { buttonClass } from "@/lib/button";
-
-const DIRECTIONS: {
-  id: DirectionId;
-  Icon: LucideIcon;
-  tone: "orange" | "teal";
-}[] = [
-  { id: "language", Icon: BookOpen, tone: "orange" },
-  { id: "theatre", Icon: Drama, tone: "teal" },
-  { id: "discovery", Icon: Search, tone: "orange" },
-  { id: "books", Icon: LibraryBig, tone: "teal" },
-  { id: "teens", Icon: Users, tone: "orange" },
-];
+import { iconFor, toneAt } from "@/lib/icons";
 
 const cardClass = "flex flex-col gap-3 rounded-[20px] bg-white p-6";
 const titleClass = "font-display text-[21px] font-extrabold leading-tight";
 
-/** The school's five programs (in the school's own wording) and the library. */
+/**
+ * The school's programs, in its own wording (content/programs.json), then
+ * the library card.
+ */
 export default function Directions() {
   const { t } = useI18n();
 
   return (
     <Section id="directions" tone="teal" title={t.directions.heading}>
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {DIRECTIONS.map(({ id, Icon, tone }) => (
-          <li key={id} className={cardClass}>
-            <IconTile icon={Icon} tone={tone} />
-            <h3 className={titleClass}>{t.directions.items[id].title}</h3>
-            <p className="text-[15px] text-kolibri-body">
-              {t.directions.items[id].text}
-            </p>
+        {t.directions.items.map((item, i) => (
+          <li key={i} className={cardClass}>
+            <IconTile icon={iconFor(item.icon)} tone={toneAt(i)} />
+            <h3 className={titleClass}>{item.title}</h3>
+            <p className="text-[15px] text-kolibri-body">{item.text}</p>
           </li>
         ))}
         <LibraryCard />
