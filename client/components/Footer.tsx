@@ -17,7 +17,7 @@ export default function Footer() {
         <p>
           © {YEAR} {t.footer.copyright}
         </p>
-        <div className="flex gap-4">
+        <div className="flex flex-wrap gap-x-4 gap-y-2">
           <ExternalLink href={school.facebook} className={linkClass}>
             Facebook
           </ExternalLink>
@@ -26,6 +26,9 @@ export default function Footer() {
               Instagram
             </ExternalLink>
           )}
+          <ExternalLink href={school.reportProblem} className={linkClass}>
+            {t.footer.reportProblem}
+          </ExternalLink>
         </div>
       </div>
     </footer>

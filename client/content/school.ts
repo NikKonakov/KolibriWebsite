@@ -19,6 +19,12 @@ export const school = {
   /** Leave empty until the school has a real Instagram account; the icon is hidden while empty. */
   instagram: "",
   library: "https://www.libib.com/u/kolibrischool",
+  /**
+   * A GitHub issue form: the site has no server to take reports. It needs a
+   * GitHub account, and issues are public, so it asks for no personal details.
+   */
+  reportProblem:
+    "https://github.com/NikKonakov/KolibriWebsite/issues/new?template=site-problem.yml",
   logo: "/logo.webp",
 } as const;
 

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { render } from "../entry-server";
 import { dictionaries } from "@/i18n/translations";
+import { school } from "@/content/school";
 
 /** Text as React writes it into HTML ("&" → "&amp;", "'" → "&#x27;"…). */
 const escapeHtml = (text: string) =>
@@ -61,6 +62,12 @@ describe.each(pages)("home page $url", ({ url, lang }) => {
     // has that id; an id="top" on a section stops below the header.
     expect(html).toContain('href="#top"');
     expect(html).not.toContain('id="top"');
+  });
+
+  it("links the footer to the site's GitHub problem form", () => {
+    const footer = html.match(/<footer[\s\S]*<\/footer>/)?.[0] ?? "";
+    expect(footer).toContain(`href="${escapeHtml(school.reportProblem)}"`);
+    expect(footer).toContain(`>${escapeHtml(t.footer.reportProblem)}</a>`);
   });
 
   it("pre-fills the library registration message in the page language", () => {

@@ -1,12 +1,13 @@
 # Kolibri School website
 
-As of 2026-11-29
+As of 2026-12-13
 
 1. [Start here](#start-here): requirements and commands
 2. [Where things live](#where-things-live): texts, facts and photos
 3. [Facebook news](#facebook-news): token setup and daily refresh
-4. [Deployment](#deployment): how Vercel builds the site
-5. [Security](#security): the rules in short
+4. [Problem reports](#problem-reports): the footer link to a GitHub issue form
+5. [Deployment](#deployment): how Vercel builds the site
+6. [Security](#security): the rules in short
 
 Related: [AGENTS.md](AGENTS.md), the rules for changing the code.
 
@@ -67,6 +68,14 @@ One-time setup (about 30 minutes, by someone who manages the Page):
 Test locally: `FB_PAGE_TOKEN=... pnpm news`, then `pnpm dev`.
 
 If the token stops working (its creator lost access to the Page or changed their password, or Meta reset it), the build still succeeds and News shows only the Facebook button. The build log then says "Facebook returned an error": repeat steps 2–5.
+
+## Problem reports
+
+**The footer link «Сообщить об ошибке на сайте» / "Report a website problem" opens a new issue in this GitHub repository, with the form in `.github/ISSUE_TEMPLATE/site-problem.yml`.**
+
+- Reporters need a free GitHub account. Issues are public, so the form asks for no phone numbers, addresses or children's names.
+- The link works only while the repository is public and has issues turned on.
+- GitHub's own "New issue" page also points questions about classes to the school's WhatsApp. That link is typed by hand in `.github/ISSUE_TEMPLATE/config.yml`: change it together with the number in `client/content/school.ts`.
 
 ## Deployment
 
