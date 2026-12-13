@@ -43,7 +43,7 @@ export default function LanguageSuggestion() {
       lang={offer}
       role="region"
       aria-label={copy.text}
-      className="fixed inset-x-3 bottom-3 z-[60] mx-auto flex max-w-md items-center gap-3 rounded-xl bg-kolibri-ink px-4 py-3 text-sm text-white shadow-xl"
+      className="fixed inset-x-3 bottom-3 z-40 mx-auto flex max-w-md items-center gap-3 rounded-xl bg-kolibri-ink px-4 py-3 text-sm text-white shadow-xl"
     >
       <p className="flex-1">{copy.text}</p>
       <a

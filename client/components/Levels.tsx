@@ -3,24 +3,16 @@ import { useI18n } from "@/i18n/LanguageContext";
 import type { LevelId } from "@/i18n/translations";
 import { cn } from "@/lib/utils";
 
-/** Levels in teaching order; texts come from translations.ts. */
+// In teaching order.
 const LEVELS: LevelId[] = ["first", "speak", "masters", "rfl"];
 
-/**
- * "Class levels": four cards from "First steps" to Russian as a foreign
- * language. An ordered list, so screen readers announce the sequence.
- */
+/** An ordered list, so screen readers announce the sequence. */
 export default function Levels() {
   const { t } = useI18n();
 
   return (
-    <Section
-      id="levels"
-      tone="cream"
-      title={t.levels.heading}
-      intro={t.levels.intro}
-    >
-      <ol className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-4">
+    <Section id="levels" tone="cream" title={t.levels.heading}>
+      <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {LEVELS.map((id) => {
           const level = t.levels.items[id];
           const isForeignLanguage = id === "rfl";

@@ -3,11 +3,8 @@ import { dictionaries } from "@/i18n/translations";
 const linkClass =
   "font-bold text-kolibri-teal underline-offset-4 hover:underline";
 
-/**
- * 404 page for unknown addresses. It's shown in both languages at once,
- * because a wrong address says nothing about the visitor's language.
- * Hosting returns it with a real 404 status (vercel.json, node-build.ts).
- */
+// In both languages at once: a wrong address says nothing about the
+// visitor's language. vercel.json serves it with a real 404 status.
 export default function NotFound() {
   const { ru, en } = dictionaries;
 

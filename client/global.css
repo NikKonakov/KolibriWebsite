@@ -1,34 +1,9 @@
-/**
- * Global styles: Tailwind's layers, the few theme colors used by the dialog
- * component (client/components/ui/dialog.tsx) and base typography.
- * The site palette and fonts are defined in tailwind.config.ts; the font
- * files are self-hosted and imported in client/App.tsx.
- */
+/* Colors and fonts are in tailwind.config.ts; font files load in client/App.tsx. */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
-  /*
-   * Theme colors as HSL values, read by tailwind.config.ts (shadcn/ui
-   * convention). The site's own palette is `kolibri` in tailwind.config.ts.
-   */
-  :root {
-    --background: 0 0% 100%;
-    --foreground: 210 39% 20%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 210 21% 36%;
-    --accent: 37 33% 93%;
-    --accent-foreground: 210 39% 20%;
-    --border: 37 47% 89%;
-    --ring: 210 39% 20%;
-    --radius: 0.5rem;
-  }
-
-  * {
-    @apply border-border;
-  }
-
   html {
     scroll-behavior: smooth;
   }

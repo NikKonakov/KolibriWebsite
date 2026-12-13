@@ -1,21 +1,13 @@
 /**
- * Build step 1 of 4 (see "build" in package.json).
+ * First build step: saves the latest posts of the school's Facebook Page to
+ * client/content/news.generated.json and their photos to public/news/fb/, so
+ * the News section is part of the prerendered HTML and needs no Facebook
+ * widget. Needs FB_PAGE_TOKEN (README, "Facebook news"); without it, or when
+ * Facebook fails, the build still succeeds, without news.
  *
- * Downloads the latest posts of the school's Facebook Page into
- * client/content/news.generated.json and their photos into public/news/fb/,
- * so the News section is part of the prerendered HTML (Google can read it)
- * and never depends on Facebook's embed widget.
- *
- * Needs FB_PAGE_TOKEN: a never-expiring Page access token with the
- * pages_read_engagement permission (README, "Facebook news"). Without it, or
- * when Facebook fails, the build still succeeds and the News section shows
- * only the Facebook button.
- *
- * Safety measures:
- * - the token travels in a request header, never in a URL or a log line;
- * - every request has a timeout, so a slow Facebook can't hang the build;
- * - photos must be images under 5 MB and get fixed, digit-only file names;
- * - post data is validated, and links are kept only if they're https.
+ * The token travels in a request header, never in a URL or a log line. Every
+ * request has a timeout, so a slow Facebook can't hang the build. Photos must
+ * be images under 5 MB and get digit-only file names; links must be https.
  */
 import fs from "node:fs/promises";
 import path from "node:path";
@@ -25,7 +17,7 @@ const ROOT = path.resolve(import.meta.dirname, "..");
 const OUT_JSON = path.join(ROOT, "client/content/news.generated.json");
 const IMG_DIR = path.join(ROOT, "public/news/fb");
 
-/** Graph API address. Tests point FB_GRAPH_BASE at a local mock server. */
+// FB_GRAPH_BASE can point at a local mock server for testing.
 const GRAPH_BASE = (
   process.env.FB_GRAPH_BASE || "https://graph.facebook.com"
 ).replace(/\/+$/, "");
@@ -41,20 +33,15 @@ const IMAGE_EXT = {
   "image/gif": "gif",
 };
 
-/** Saves the news list where client/content/news.ts picks it up. */
 async function writeNews(items) {
   await fs.writeFile(OUT_JSON, JSON.stringify(items, null, 2) + "\n");
 }
 
-/** Prints a warning that explains why the build continues without news. */
 function warn(reason) {
   console.warn(`WARNING: ${reason}. Building without Facebook news.`);
 }
 
-/**
- * Asks the Graph API for the Page's latest posts.
- * Returns the raw post list, or null on any network or API error.
- */
+/** The Page's latest posts, or null on any network or API error. */
 async function fetchPosts(token) {
   const url = new URL(`${GRAPH_BASE}/me/posts`);
   url.searchParams.set(
@@ -88,10 +75,9 @@ async function fetchPosts(token) {
 }
 
 /**
- * Downloads one post photo into public/news/fb/<name>.<ext>.
- * Returns its public path ("/news/fb/<name>.jpg"), or undefined when the URL
- * isn't http(s), the file isn't an image, is bigger than 5 MB, or the
- * download fails or times out. A missing photo never stops the build.
+ * Returns the photo's public path ("/news/fb/<name>.jpg"), or undefined for
+ * anything but an image under 5 MB and on any error: a missing photo never
+ * stops the build.
  */
 async function downloadImage(url, name) {
   if (typeof url !== "string" || !/^https?:\/\//i.test(url)) return undefined;
@@ -115,7 +101,6 @@ async function downloadImage(url, name) {
   }
 }
 
-/** Fetches the posts, downloads their photos and writes the news file. */
 async function main() {
   // Start from an empty photo folder so deleted posts don't leave old files.
   await fs.rm(IMG_DIR, { recursive: true, force: true });

@@ -3,14 +3,11 @@ import { useI18n } from "@/i18n/LanguageContext";
 import { school } from "@/content/school";
 import { buttonClass } from "@/lib/button";
 
-/** In-page sections linked from the menu, in page order. */
 const MENU = ["directions", "levels", "news", "contact"] as const;
 
 /**
- * Page header: logo and school name (link to the top), the RU/EN switcher,
- * the "Trial lesson" button and a menu of in-page sections. On phones the
- * menu scrolls sideways instead of wrapping. Smooth scrolling comes from CSS
- * (global.css), so the links work without JavaScript.
+ * On phones the menu scrolls sideways instead of wrapping. Smooth scrolling
+ * comes from CSS (global.css), so the links work without JavaScript.
  */
 export default function Header() {
   const { t } = useI18n();

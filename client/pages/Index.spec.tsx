@@ -16,10 +16,7 @@ const pages = [
   { url: "/en/", lang: "en" as const },
 ];
 
-/**
- * Renders the real home page (as the build's prerender does) and checks
- * rules that must hold for every link, image and section, in both languages.
- */
+// Renders the home page as the build's prerender does.
 describe.each(pages)("home page $url", ({ url, lang }) => {
   const html = render(url);
   const t = dictionaries[lang];
@@ -55,8 +52,15 @@ describe.each(pages)("home page $url", ({ url, lang }) => {
   it("has a section for every menu link", () => {
     const anchors = [...html.matchAll(/href="#([^"]+)"/g)].map((m) => m[1]);
     for (const id of new Set(anchors)) {
-      expect(html).toContain(`id="${id}"`);
+      if (id !== "top") expect(html).toContain(`id="${id}"`);
     }
+  });
+
+  it("lets the logo link (#top) scroll to the very top", () => {
+    // Browsers scroll "#top" to the top of the page only when no element
+    // has that id; an id="top" on a section stops below the header.
+    expect(html).toContain('href="#top"');
+    expect(html).not.toContain('id="top"');
   });
 
   it("pre-fills the library registration message in the page language", () => {

@@ -4,11 +4,7 @@ import { useI18n } from "@/i18n/LanguageContext";
 import { school, whatsappLink } from "@/content/school";
 import { buttonClass } from "@/lib/button";
 
-/**
- * Dark contact section at the end of the page, the target of every
- * "Trial lesson" button: WhatsApp, call and email buttons, plus a card with
- * the address, phone, email and a map link.
- */
+/** The target of every "Trial lesson" button. */
 export default function ContactSection() {
   const { t } = useI18n();
   const a = school.address;

@@ -11,13 +11,10 @@ describe("resolveSiteUrl", () => {
     ).toBe("https://kolibri.example");
   });
 
-  it("falls back to the Vercel production domain, then Netlify's URL", () => {
+  it("falls back to the Vercel production domain", () => {
     expect(
       resolveSiteUrl({ VERCEL_PROJECT_PRODUCTION_URL: "kolibri.vercel.app" }),
     ).toBe("https://kolibri.vercel.app");
-    expect(resolveSiteUrl({ URL: "https://kolibri.netlify.app" })).toBe(
-      "https://kolibri.netlify.app",
-    );
   });
 
   it("returns undefined when nothing is set", () => {

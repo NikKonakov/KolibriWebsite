@@ -1,7 +1,6 @@
 import { useEffect } from "react";
 import Header from "@/components/Header";
 import Hero from "@/components/Hero";
-import WhyUs from "@/components/WhyUs";
 import Directions from "@/components/Directions";
 import Levels from "@/components/Levels";
 import GallerySection from "@/components/GallerySection";
@@ -14,10 +13,6 @@ import { LanguageProvider } from "@/i18n/LanguageContext";
 import { dictionaries } from "@/i18n/translations";
 import type { Lang } from "@/i18n/detect";
 
-/**
- * The home page in one language (`/` for Russian, `/en/` for English).
- * Every section below reads its texts from the language given here.
- */
 export default function Index({ lang }: { lang: Lang }) {
   const t = dictionaries[lang];
 
@@ -40,7 +35,6 @@ export default function Index({ lang }: { lang: Lang }) {
       <Header />
       <main id="main">
         <Hero />
-        <WhyUs />
         <Directions />
         <Levels />
         <GallerySection />

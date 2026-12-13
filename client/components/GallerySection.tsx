@@ -1,38 +1,41 @@
-import { useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
-import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { useRef, useState } from "react";
+import * as Dialog from "@radix-ui/react-dialog";
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import Section from "./Section";
 import { useI18n } from "@/i18n/LanguageContext";
 import { gallery, photoSrc, thumbSrc } from "@/content/gallery";
 
+const arrowClass = "rounded-full p-2 text-kolibri-ink hover:bg-kolibri-chip";
+
 /**
- * "School life": a grid of square photo thumbnails. Tapping one opens it
- * full size in a pop-up with previous/next buttons; the arrow keys work too.
+ * "School life": photo thumbnails that open a full-size viewer with
+ * previous/next buttons and arrow keys. Radix keeps focus inside the open
+ * viewer, closes it on Esc or a click outside, and announces it as a dialog.
  */
 export default function GallerySection() {
   const { t, lang } = useI18n();
-  /** Position of the photo open in the pop-up, or null when it's closed. */
-  const [index, setIndex] = useState<number | null>(null);
+  const [open, setOpen] = useState(false);
+  // Kept after closing, to return focus to the photo's thumbnail.
+  const [index, setIndex] = useState(0);
+  const thumbnails = useRef<(HTMLButtonElement | null)[]>([]);
   const count = gallery.length;
-  const current = index === null ? null : gallery[index];
-
-  /** Moves to the previous (-1) or next (+1) photo, wrapping around the ends. */
-  const step = (delta: number) =>
-    setIndex((i) => (i === null ? i : (i + delta + count) % count));
+  const current = gallery[index];
+  const step = (delta: number) => setIndex((i) => (i + delta + count) % count);
 
   return (
-    <Section
-      id="gallery"
-      tone="white"
-      title={t.gallery.heading}
-      intro={t.gallery.intro}
-    >
+    <Section id="gallery" tone="white" title={t.gallery.heading}>
       <ul className="grid grid-cols-2 gap-2 md:grid-cols-3 lg:grid-cols-4">
         {gallery.map((photo, i) => (
           <li key={photo.name}>
             <button
+              ref={(el) => {
+                thumbnails.current[i] = el;
+              }}
               type="button"
-              onClick={() => setIndex(i)}
+              onClick={() => {
+                setIndex(i);
+                setOpen(true);
+              }}
               className="group block w-full overflow-hidden rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-kolibri-teal focus-visible:ring-offset-2"
             >
               <img
@@ -49,58 +52,63 @@ export default function GallerySection() {
         ))}
       </ul>
 
-      <Dialog
-        open={current !== null}
-        onOpenChange={(open) => !open && setIndex(null)}
-      >
-        <DialogContent
-          aria-describedby={undefined}
-          closeLabel={t.closeLabel}
-          className="w-[calc(100%-2rem)] max-w-4xl gap-3 p-3 sm:p-4"
-          onKeyDown={(event) => {
-            if (event.key === "ArrowLeft") step(-1);
-            if (event.key === "ArrowRight") step(1);
-          }}
-        >
-          <DialogTitle className="sr-only">{t.gallery.heading}</DialogTitle>
-          {current && index !== null && (
-            <>
-              <img
-                src={photoSrc(current)}
-                alt={current.alt[lang]}
-                width={current.width}
-                height={current.height}
-                className="max-h-[75vh] w-full rounded object-contain"
-              />
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => step(-1)}
-                  aria-label={t.gallery.prev}
-                  className="rounded-full p-2 text-kolibri-ink hover:bg-kolibri-chip"
-                >
-                  <ChevronLeft aria-hidden="true" className="h-6 w-6" />
-                </button>
-                <p className="flex-1 text-center text-sm text-kolibri-ink">
-                  {current.alt[lang]}
-                  <span className="text-kolibri-muted">
-                    {" "}
-                    · {index + 1} / {count}
-                  </span>
-                </p>
-                <button
-                  type="button"
-                  onClick={() => step(1)}
-                  aria-label={t.gallery.next}
-                  className="rounded-full p-2 text-kolibri-ink hover:bg-kolibri-chip"
-                >
-                  <ChevronRight aria-hidden="true" className="h-6 w-6" />
-                </button>
-              </div>
-            </>
-          )}
-        </DialogContent>
-      </Dialog>
+      <Dialog.Root open={open} onOpenChange={setOpen}>
+        <Dialog.Portal>
+          <Dialog.Overlay className="fixed inset-0 z-50 bg-kolibri-ink/80" />
+          <Dialog.Content
+            aria-describedby={undefined}
+            className="fixed left-1/2 top-1/2 z-50 flex w-[calc(100%-2rem)] max-w-4xl -translate-x-1/2 -translate-y-1/2 flex-col gap-3 rounded-[20px] bg-white p-3 shadow-xl sm:p-4"
+            onKeyDown={(event) => {
+              if (event.key === "ArrowLeft") step(-1);
+              if (event.key === "ArrowRight") step(1);
+            }}
+            // Radix returns focus to a trigger button, and the viewer has none:
+            // focus fell to <body>. Return it to the thumbnail of the photo
+            // last shown, so keyboard users continue from there.
+            onCloseAutoFocus={(event) => {
+              event.preventDefault();
+              thumbnails.current[index]?.focus();
+            }}
+          >
+            <Dialog.Title className="sr-only">{t.gallery.heading}</Dialog.Title>
+            <img
+              src={photoSrc(current)}
+              alt={current.alt[lang]}
+              width={current.width}
+              height={current.height}
+              className="max-h-[75vh] w-full rounded-lg object-contain"
+            />
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => step(-1)}
+                aria-label={t.gallery.prev}
+                className={arrowClass}
+              >
+                <ChevronLeft aria-hidden="true" className="h-6 w-6" />
+              </button>
+              <p className="flex flex-1 flex-wrap items-baseline justify-center gap-x-3 text-center text-sm">
+                <span>{current.alt[lang]}</span>
+                <span className="whitespace-nowrap text-kolibri-muted">
+                  {index + 1} / {count}
+                </span>
+              </p>
+              <button
+                type="button"
+                onClick={() => step(1)}
+                aria-label={t.gallery.next}
+                className={arrowClass}
+              >
+                <ChevronRight aria-hidden="true" className="h-6 w-6" />
+              </button>
+            </div>
+            <Dialog.Close className="absolute right-2 top-2 flex h-11 w-11 items-center justify-center rounded-full bg-white text-kolibri-ink shadow-[0_2px_10px_rgba(31,51,70,0.35)] hover:bg-kolibri-chip focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-kolibri-teal sm:right-3 sm:top-3">
+              <X aria-hidden="true" className="h-6 w-6" />
+              <span className="sr-only">{t.closeLabel}</span>
+            </Dialog.Close>
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
     </Section>
   );
 }
