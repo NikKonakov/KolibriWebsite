@@ -3,6 +3,7 @@ import ExternalLink from "./ExternalLink";
 import Section from "./Section";
 import { useI18n } from "@/i18n/LanguageContext";
 import { school } from "@/content/school";
+import { GRIDS, gridClass } from "@/lib/grid";
 
 export default function ReviewsSection() {
   const { t } = useI18n();
@@ -17,7 +18,7 @@ export default function ReviewsSection() {
       title={t.reviews.heading}
       intro={t.reviews.note}
     >
-      <ul className="grid gap-4 md:grid-cols-2">
+      <ul className={gridClass(t.reviews.items.length, GRIDS.reviews)}>
         {t.reviews.items.map((item) => (
           <li key={item.name} className="flex">
             <figure className="flex w-full flex-col gap-3 rounded-[20px] bg-white p-6">

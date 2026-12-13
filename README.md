@@ -65,6 +65,7 @@ To check a production build: `pnpm build`, then `npx vite preview`. It sends the
 | «Отзывы родителей»         | `reviews.json`       | Up to 12 parents' reviews; with none, the section is hidden          |
 | «Контакты и ссылки»        | `site.json`          | Phone, WhatsApp, email, address, links, the title and text in Google |
 
+- **Rows of cards**: the site picks the number of columns from the number of cards, so a card never sits alone at the end; that is why the lists have limits. With an odd number of photos, the last one is centred under the others.
 - **Texts** sit in Russian and English side by side. An empty English field shows the Russian text on the English page, and the build log lists it.
 - **Photos** (JPG, PNG or WebP) are stored in `content/photos/` under a generated name of 24 letters and digits, so two uploads never clash. The site shows only copies made by the build: at most 1600 px, plus a 600×600 square for the gallery, both without metadata such as the place where the photo was taken. A hand-made square in `content/thumbs/<name>.webp` replaces the automatic crop.
 - **Uploaded photos are public**: the original file stays in this public repository, with the camera location if it has one. Turn off location for the phone's camera, or remove it from the photo, before uploading.

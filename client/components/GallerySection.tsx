@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import Section from "./Section";
 import { useI18n } from "@/i18n/LanguageContext";
 import { gallery } from "@/content/gallery";
+import { GRIDS, gridClass, lastPhotoClass } from "@/lib/grid";
 
 const arrowClass = "rounded-full p-2 text-kolibri-ink hover:bg-kolibri-chip";
 
@@ -21,12 +22,13 @@ export default function GallerySection() {
   const count = gallery.length;
   const current = gallery[index];
   const step = (delta: number) => setIndex((i) => (i + delta + count) % count);
+  const lastClass = lastPhotoClass(count);
 
   return (
     <Section id="gallery" tone="white" title={t.gallery.heading}>
-      <ul className="grid grid-cols-2 gap-2 md:grid-cols-3 lg:grid-cols-4">
+      <ul className={gridClass(count, GRIDS.gallery)}>
         {gallery.map((photo, i) => (
-          <li key={i}>
+          <li key={i} className={i === count - 1 ? lastClass : undefined}>
             <button
               ref={(el) => {
                 thumbnails.current[i] = el;

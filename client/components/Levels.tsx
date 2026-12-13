@@ -1,5 +1,6 @@
 import Section from "./Section";
 import { useI18n } from "@/i18n/LanguageContext";
+import { GRIDS, gridClass } from "@/lib/grid";
 import { cn } from "@/lib/utils";
 
 /** An ordered list, so screen readers announce the sequence. */
@@ -8,7 +9,7 @@ export default function Levels() {
 
   return (
     <Section id="levels" tone="cream" title={t.levels.heading}>
-      <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <ol className={gridClass(t.levels.items.length, GRIDS.levels)}>
         {t.levels.items.map((level, i) => {
           const isTeal = level.tone === "teal";
           return (

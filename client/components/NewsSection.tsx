@@ -5,6 +5,7 @@ import { useI18n } from "@/i18n/LanguageContext";
 import { isInLanguage, news, type NewsItem } from "@/content/news";
 import { school } from "@/content/school";
 import { buttonClass } from "@/lib/button";
+import { GRIDS, gridClass } from "@/lib/grid";
 import type { Lang } from "@/i18n/detect";
 
 /**
@@ -47,7 +48,7 @@ export default function NewsSection() {
       action={news.length > 0 ? allNewsLink : undefined}
     >
       {news.length > 0 ? (
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className={gridClass(news.length, GRIDS.news)}>
           {news.map((item) => (
             <li
               key={

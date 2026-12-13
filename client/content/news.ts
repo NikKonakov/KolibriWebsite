@@ -38,6 +38,9 @@ const manualNews: NewsItem[] = announcements.items.map((item) => ({
   ...(filled(item.link) ? { link: filled(item.link) } : {}),
 }));
 
+/** Cards in the News section at most: the latest posts and announcements. */
+export const MAX_NEWS = 6;
+
 export const news: NewsItem[] = [...manualNews, ...fromFacebook]
   .sort((a, b) => b.date.localeCompare(a.date))
-  .slice(0, 6);
+  .slice(0, MAX_NEWS);

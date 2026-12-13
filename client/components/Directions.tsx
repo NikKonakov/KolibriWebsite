@@ -5,6 +5,7 @@ import Section from "./Section";
 import { useI18n } from "@/i18n/LanguageContext";
 import { school, whatsappLink } from "@/content/school";
 import { buttonClass } from "@/lib/button";
+import { GRIDS, gridClass } from "@/lib/grid";
 import { iconFor, toneAt } from "@/lib/icons";
 
 const cardClass = "flex flex-col gap-3 rounded-[20px] bg-white p-6";
@@ -19,7 +20,7 @@ export default function Directions() {
 
   return (
     <Section id="directions" tone="teal" title={t.directions.heading}>
-      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className={gridClass(t.directions.items.length + 1, GRIDS.programs)}>
         {t.directions.items.map((item, i) => (
           <li key={i} className={cardClass}>
             <IconTile icon={iconFor(item.icon)} tone={toneAt(i)} />
