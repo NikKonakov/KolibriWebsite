@@ -124,6 +124,18 @@ export function splitTitle(message) {
   };
 }
 
+const CHARACTERS = new Intl.Segmenter("ru", { granularity: "grapheme" });
+
+/** The longest start of `text`, at most `limit` code units, of whole characters. */
+function wholeCharsPrefix(text, limit) {
+  let end = 0;
+  for (const { index, segment } of CHARACTERS.segment(text)) {
+    if (index + segment.length > limit) break;
+    end = index + segment.length;
+  }
+  return text.slice(0, end);
+}
+
 /**
  * Shortens text longer than `max` at the last word boundary and adds "…";
  * the result is at most `max` characters and never ends mid-word, on a
@@ -133,8 +145,10 @@ export function shorten(text, max) {
   if (text.length <= max) return text;
   const cut = text.slice(0, max);
   const lastSpace = cut.search(/\s\S*$/);
-  // A single word longer than `max` (a long link) can only be cut inside.
-  const head = lastSpace > 0 ? cut.slice(0, lastSpace) : cut.slice(0, max - 1);
+  // A single word longer than `max` (a long link) can only be cut inside:
+  // between whole characters, so an emoji never turns into "�".
+  const head =
+    lastSpace > 0 ? cut.slice(0, lastSpace) : wholeCharsPrefix(text, max - 1);
   return head.replace(/[\s,;:—–-]*(?:\s\p{L})?[\s,;:—–-]*$/u, "") + "…";
 }
 

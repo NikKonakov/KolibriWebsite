@@ -161,6 +161,28 @@ describe("collapseBlankLines and shorten", () => {
     expect(shorten("коротко", 100)).toBe("коротко");
   });
 
+  it("never cuts an emoji in half", () => {
+    // No space to cut at, so the cut falls at max - 1: from n = 92 to 98
+    // inside the family emoji, three people joined by U+200D (8 code units).
+    const family = "👨‍👩‍👧";
+    for (let n = 85; n <= 99; n++) {
+      const short = shorten("а".repeat(n) + family + "б".repeat(60), 100);
+      expect(short.isWellFormed()).toBe(true);
+      expect(short).not.toMatch(/\u200D…$/u);
+      // All three people or none: a cut between them shows a smaller family.
+      expect(short.includes("👨")).toBe(short.includes(family));
+    }
+    expect(shorten("а".repeat(98) + "🎄" + "б".repeat(60), 100)).toBe(
+      "а".repeat(98) + "…",
+    );
+    expect(shorten("а".repeat(55) + "🎄" + "б".repeat(60), 100)).toBe(
+      "а".repeat(55) + "🎄" + "б".repeat(42) + "…",
+    );
+    expect(excerpt("а".repeat(178) + "👍🏽" + "б".repeat(60))).toBe(
+      "а".repeat(178) + "…",
+    );
+  });
+
   it("doesn't leave a comma, dash or one-letter word before the ellipsis", () => {
     expect(shorten("Раз, два, три — четыре", 10)).toBe("Раз, два…");
     expect(shorten("Раз — два три", 10)).toBe("Раз — два…");
