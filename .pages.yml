@@ -2,10 +2,12 @@
 # site at app.pagescms.org. Each entry edits one file in content/; saving
 # commits it to GitHub, and Vercel rebuilds the site.
 #
-# The build checks every file first (scripts/check-content.mjs). Keep the
-# maxlength values and list sizes here in step with the limits in
-# scripts/lib/content.mjs, and the icon list with ICON_NAMES there (a test
-# checks the icons).
+# Pages CMS refuses to save what breaks these rules, but editors never see
+# the build. So the forms must allow only what the build's content check
+# (SCHEMA in scripts/lib/content.mjs) accepts: the same fields, lengths,
+# required fields, list sizes and choices. scripts/lib/pages-config.spec.mjs
+# compares the two. The few rules only the build checks are explained in
+# the field descriptions.
 
 media:
   - name: photos
@@ -16,6 +18,9 @@ media:
     # Generated names: 24 hex characters and the extension. Names made from
     # the original would clash: every «Фото.jpg» would become "file.jpg".
     rename: random
+    # The photo step refuses bigger files (MAX_INPUT_BYTES in
+    # scripts/lib/photos.mjs).
+    maxsize: 20MB
 
 settings:
   content:
@@ -34,11 +39,14 @@ actions:
       message: Сайт пересоберётся и через несколько минут покажет новые посты из Facebook.
       button: Обновить
 
-# Texts in two languages, by size. English may stay empty: the English page
-# then shows the Russian text until a translation is added.
+# Texts in two languages, by size; both are required. Each text is required
+# as a whole too: Pages CMS skips the checks inside an optional object once
+# all of it is empty. Announcements use news100 and news180, where English
+# may stay empty.
 components:
   line40:
     type: object
+    required: true
     fields:
       - {
           name: ru,
@@ -51,11 +59,12 @@ components:
           name: en,
           label: English,
           type: string,
-          description: "Можно оставить пустым.",
+          required: true,
           options: { maxlength: 40 },
         }
   line60:
     type: object
+    required: true
     fields:
       - {
           name: ru,
@@ -68,11 +77,12 @@ components:
           name: en,
           label: English,
           type: string,
-          description: "Можно оставить пустым.",
+          required: true,
           options: { maxlength: 60 },
         }
   line100:
     type: object
+    required: true
     fields:
       - {
           name: ru,
@@ -85,11 +95,12 @@ components:
           name: en,
           label: English,
           type: string,
-          description: "Можно оставить пустым.",
+          required: true,
           options: { maxlength: 100 },
         }
   line150:
     type: object
+    required: true
     fields:
       - {
           name: ru,
@@ -102,11 +113,12 @@ components:
           name: en,
           label: English,
           type: string,
-          description: "Можно оставить пустым.",
+          required: true,
           options: { maxlength: 150 },
         }
   badge:
     type: object
+    required: true
     fields:
       - {
           name: ru,
@@ -119,11 +131,12 @@ components:
           name: en,
           label: English,
           type: string,
-          description: "Можно оставить пустым.",
+          required: true,
           options: { maxlength: 4 },
         }
   para300:
     type: object
+    required: true
     fields:
       - {
           name: ru,
@@ -136,11 +149,12 @@ components:
           name: en,
           label: English,
           type: text,
-          description: "Можно оставить пустым.",
+          required: true,
           options: { maxlength: 300 },
         }
   para600:
     type: object
+    required: true
     fields:
       - {
           name: ru,
@@ -153,8 +167,44 @@ components:
           name: en,
           label: English,
           type: text,
-          description: "Можно оставить пустым.",
+          required: true,
           options: { maxlength: 600 },
+        }
+  news100:
+    type: object
+    required: true
+    fields:
+      - {
+          name: ru,
+          label: Русский,
+          type: string,
+          required: true,
+          options: { maxlength: 100 },
+        }
+      - {
+          name: en,
+          label: English,
+          type: string,
+          description: "По желанию. Объявление будет на английской странице по-английски, только если заполнены и заголовок, и текст; иначе — по-русски.",
+          options: { maxlength: 100 },
+        }
+  news180:
+    type: object
+    required: true
+    fields:
+      - {
+          name: ru,
+          label: Русский,
+          type: text,
+          required: true,
+          options: { maxlength: 180 },
+        }
+      - {
+          name: en,
+          label: English,
+          type: text,
+          description: "По желанию. Объявление будет на английской странице по-английски, только если заполнены и заголовок, и текст; иначе — по-русски.",
+          options: { maxlength: 180 },
         }
   icon:
     type: select
@@ -180,6 +230,7 @@ components:
     type: image
     label: Фото
     required: true
+    description: "Не меньше 600 пикселей по короткой стороне, иначе фото будет размытым. Не удаляйте из библиотеки «Фото» снимки, которые стоят на сайте."
     options: { media: photos }
   link:
     type: string
@@ -206,22 +257,27 @@ content:
       - name: facts
         label: Четыре факта под заголовком
         type: object
+        required: true
         fields:
           - name: schedule
             label: Расписание
             type: object
+            required: true
             fields:
               - { name: value, label: Крупный текст, component: line40 }
               - { name: label, label: Пояснение, component: line60 }
           - name: ages
             label: Возраст
             type: object
+            required: true
             fields:
               - { name: value, label: Крупный текст, component: line40 }
               - { name: label, label: Пояснение, component: line60 }
           - name: levels
             label: Уровни
+            description: "Сайт не считает уровни сам: если их число в форме «Уровни классов» изменилось, поправьте и этот факт."
             type: object
+            required: true
             fields:
               - { name: value, label: Крупный текст, component: line40 }
               - { name: label, label: Пояснение, component: line60 }
@@ -238,6 +294,7 @@ content:
     fields:
       - name: items
         label: Направления
+        description: "От 1 до 5: вместе с карточкой библиотеки на сайте от 2 до 6 карточек, столько сайт расставляет ровными рядами."
         type: object
         list: { min: 1, max: 5, collapsible: true }
         fields:
@@ -247,6 +304,7 @@ content:
       - name: library
         label: Библиотека
         type: object
+        required: true
         fields:
           - { name: title, label: Заголовок, component: line60 }
           - { name: text, label: Текст, component: para300 }
@@ -260,6 +318,7 @@ content:
     fields:
       - name: items
         label: Уровни
+        description: "Если число уровней изменилось, поправьте факт «Уровни» в форме «Главный экран»."
         type: object
         list: { min: 1, max: 6, collapsible: true }
         fields:
@@ -288,7 +347,7 @@ content:
     fields:
       - name: items
         label: Фото
-        description: "Порядок здесь — порядок на сайте. На сайте показываются уменьшенные копии без места съёмки, но загруженный файл виден всем в открытом репозитории GitHub, вместе с местом съёмки, если оно записано в фото. Поэтому отключите геолокацию в камере телефона или уберите её из фото перед загрузкой."
+        description: "Порядок здесь — порядок на сайте. Лучше чётное число фото: на телефоне они стоят по два в ряд. На сайте показываются уменьшенные копии без места съёмки, но загруженный файл виден всем в открытом репозитории GitHub, вместе с местом съёмки, если оно записано в фото. Поэтому отключите геолокацию в камере телефона или уберите её из фото перед загрузкой."
         type: object
         list: { min: 2, max: 40, collapsible: true }
         fields:
@@ -308,7 +367,7 @@ content:
     fields:
       - name: items
         label: Объявления
-        description: "Новости, которых нет в Facebook. Посты из Facebook появляются на сайте сами."
+        description: "Новости, которых нет в Facebook; посты из Facebook появляются на сайте сами. В разделе «Новости» видны 6 самых свежих записей."
         type: object
         list: { max: 10, collapsible: true }
         fields:
@@ -317,8 +376,11 @@ content:
             type: date
             required: true
             options: { format: yyyy-MM-dd }
-          - { name: title, label: Заголовок, component: line100 }
-          - { name: text, label: Текст, component: para600 }
+          - { name: title, label: Заголовок, component: news100 }
+          - name: text
+            label: Текст
+            description: "Карточка вмещает около 5 строк по 36 знаков, и каждый перенос строки начинает новую строку. Что не поместится, сайт сократит."
+            component: news180
           - {
               name: photo,
               label: Фото (по желанию),
@@ -336,6 +398,7 @@ content:
     fields:
       - name: items
         label: Отзывы
+        description: "Только отзывы о занятиях в школе. Без отзывов раздел не показывается."
         type: object
         list: { max: 12, collapsible: true }
         fields:
@@ -351,20 +414,20 @@ content:
     fields:
       - name: phone
         label: Телефон
-        description: "С кодом страны, например +1 (403) 614-0284"
+        description: "С плюсом и кодом страны, например +1 (403) 614-0284"
         type: string
         required: true
         pattern:
-          regex: "^[+0-9 ().-]{10,30}$"
-          message: "Только цифры, пробелы и знаки + ( ) -"
+          regex: "^\\+(?:[ ().-]*[0-9]){10,15}[ ().-]*$"
+          message: "Начните с + и кода страны: от 10 до 15 цифр, между ними можно пробелы и знаки ( ) . -"
       - name: whatsapp
         label: Номер WhatsApp
-        description: "Обычно тот же, что и телефон"
+        description: "С плюсом и кодом страны; обычно тот же, что и телефон"
         type: string
         required: true
         pattern:
-          regex: "^[+0-9 ().-]{10,30}$"
-          message: "Только цифры, пробелы и знаки + ( ) -"
+          regex: "^\\+(?:[ ().-]*[0-9]){10,15}[ ().-]*$"
+          message: "Начните с + и кода страны: от 10 до 15 цифр, между ними можно пробелы и знаки ( ) . -"
       - name: email
         label: Email
         type: string
@@ -375,6 +438,7 @@ content:
       - name: address
         label: Адрес
         type: object
+        required: true
         fields:
           - {
               name: street,
@@ -413,6 +477,7 @@ content:
       - name: links
         label: Ссылки
         type: object
+        required: true
         fields:
           - {
               name: facebook,
@@ -440,6 +505,7 @@ content:
       - name: seo
         label: Как сайт выглядит в поиске Google
         type: object
+        required: true
         fields:
           - { name: title, label: Заголовок в поиске, component: line100 }
           - { name: description, label: Описание в поиске, component: para300 }

@@ -11,11 +11,23 @@
 /** Public folder in content paths, e.g. "/photos/concert.jpg". */
 export const PHOTO_URL = "/photos";
 
+/** Name of the photo library in Pages CMS (.pages.yml), used in messages. */
+export const PHOTO_LIBRARY = "Фото";
+
 /** Longest side of a full-size photo, in pixels. */
 export const MAX_SIZE = 1600;
 
-/** Side of the square thumbnail shown in the gallery grid, in pixels. */
+/**
+ * Side of the square thumbnail shown in the gallery grid, in pixels. A photo
+ * shorter than this on either side is enlarged for it and looks blurry.
+ */
 export const THUMB_SIZE = 600;
+
+/**
+ * Bigger uploads are refused: no phone photo comes close. The photo form
+ * (maxsize in .pages.yml) has the same limit, so Pages CMS refuses them first.
+ */
+export const MAX_INPUT_BYTES = 20 * 1024 * 1024;
 
 /**
  * Allowed photo file names: letters, digits, "_" and "-", then one of the

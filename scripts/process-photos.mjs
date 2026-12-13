@@ -15,14 +15,17 @@
  * It also writes client/content/photos.generated.json (sizes and paths), which
  * the site reads to show each photo. Files that are already web-ready are
  * copied unchanged; files already processed in an earlier run are skipped.
- * A photo that can't be read stops the build, so a broken upload never
- * replaces the live site.
+ * A photo that can't be read, or one over 20 MB, stops the build, so a
+ * broken upload never replaces the live site. A photo under 600 px on its
+ * shorter side only gets a warning: the site shows it, a little blurry.
  */
 import fs from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
 import {
+  MAX_INPUT_BYTES,
   MAX_SIZE,
+  PHOTO_LIBRARY,
   THUMB_SIZE,
   baseName,
   isPhotoFile,
@@ -37,8 +40,7 @@ const THUMB_DIR = path.join(ROOT, "content/thumbs");
 const OUT_DIR = path.join(ROOT, "public/photos");
 const MANIFEST = path.join(ROOT, "client/content/photos.generated.json");
 
-/** Bigger uploads are refused: no phone photo comes close to this. */
-const MAX_INPUT_BYTES = 40 * 1024 * 1024;
+const megabytes = (bytes) => Math.round(bytes / (1024 * 1024));
 
 /** Modification time of a file in ms, or 0 when it doesn't exist. */
 async function modifiedAt(file) {
@@ -50,8 +52,7 @@ async function modifiedAt(file) {
 }
 
 /** Writes the full-size web version of one photo. */
-async function writeFullSize(source, target) {
-  const meta = await sharp(source).metadata();
+async function writeFullSize(source, meta, target) {
   if (isReadyToServe(meta)) {
     await fs.copyFile(source, target);
     return;
@@ -99,8 +100,10 @@ async function writeThumbnail(source, handMade, target) {
 /**
  * Processes one photo (unless its outputs are newer than its sources) and
  * returns its manifest entry: public paths and the full-size dimensions.
+ * A photo too small for a sharp gallery square only adds a warning: the
+ * site still shows it.
  */
-async function processPhoto(file) {
+async function processPhoto(file, warnings) {
   const source = path.join(SOURCE_DIR, file);
   const handMade = path.join(THUMB_DIR, `${baseName(file)}.webp`);
   const { src, thumb } = outputPaths(file);
@@ -109,12 +112,21 @@ async function processPhoto(file) {
 
   const { size } = await fs.stat(source);
   if (size > MAX_INPUT_BYTES) {
-    throw new Error(`it is ${Math.round(size / 1e6)} MB; the limit is 40 MB`);
+    throw new Error(
+      `it is ${megabytes(size)} MB; the limit is ${megabytes(MAX_INPUT_BYTES)} MB`,
+    );
+  }
+
+  const meta = await sharp(source).metadata();
+  if (Math.min(meta.width ?? 0, meta.height ?? 0) < THUMB_SIZE) {
+    warnings.push(
+      `«${PHOTO_LIBRARY}» (content/photos/${file}): ${meta.width}×${meta.height} px, under ${THUMB_SIZE} px on the shorter side, so it looks blurry in the gallery; upload a larger version`,
+    );
   }
 
   const sourceTime = await modifiedAt(source);
   if ((await modifiedAt(fullTarget)) < sourceTime) {
-    await writeFullSize(source, fullTarget);
+    await writeFullSize(source, meta, fullTarget);
   }
   const thumbSources = Math.max(sourceTime, await modifiedAt(handMade));
   if ((await modifiedAt(thumbTarget)) < thumbSources) {
@@ -131,12 +143,13 @@ async function main() {
   const files = (await fs.readdir(SOURCE_DIR)).filter(isPhotoFile).sort();
 
   const manifest = {};
+  const warnings = [];
   for (const file of files) {
     try {
-      manifest[`${PHOTO_URL}/${file}`] = await processPhoto(file);
+      manifest[`${PHOTO_URL}/${file}`] = await processPhoto(file, warnings);
     } catch (err) {
       throw new Error(
-        `Photo content/photos/${file} could not be prepared: ${err.message}`,
+        `«${PHOTO_LIBRARY}» (content/photos/${file}): could not be prepared (${err.message}); replace or delete the file`,
       );
     }
   }
@@ -152,6 +165,10 @@ async function main() {
   }
 
   await fs.writeFile(MANIFEST, JSON.stringify(manifest, null, 2) + "\n");
+  if (warnings.length) {
+    console.warn(`Photos: ${warnings.length} warning(s):`);
+    for (const w of warnings) console.warn(`  - ${w}`);
+  }
   console.log(`Photos: ${files.length} ready in public/photos/.`);
 }
 

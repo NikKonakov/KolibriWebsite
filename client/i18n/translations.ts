@@ -1,9 +1,9 @@
 /**
  * Every visible text in Russian and English, from two sources: interface
  * texts (menus, buttons, headings, labels) are written below; the school's
- * texts come from content/*.json, which the school edits in Pages CMS, in
- * Russian until an English text is added. TypeScript checks both languages
- * against `UiTexts`, so the interface texts can't drift apart.
+ * texts come from content/*.json, which the school edits in Pages CMS, both
+ * languages side by side. TypeScript checks both languages against
+ * `UiTexts`, so the interface texts can't drift apart.
  */
 import type { Lang } from "./detect";
 import {

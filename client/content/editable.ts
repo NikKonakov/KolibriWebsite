@@ -3,8 +3,9 @@
  * with the forms described in .pages.yml. Every build checks these files
  * first (scripts/check-content.mjs), so their shape can be trusted here.
  *
- * Texts sit in both languages side by side. English may be empty while a
- * translation is pending; localize() then shows the Russian text.
+ * Texts sit in both languages side by side. The content check requires
+ * English everywhere but in announcements (see news.ts); localize() still
+ * shows the Russian text if a translation is ever missing.
  */
 import type { Lang } from "@/i18n/detect";
 import siteJson from "../../content/site.json";
@@ -15,7 +16,7 @@ import reviewsJson from "../../content/reviews.json";
 import galleryJson from "../../content/gallery.json";
 import announcementsJson from "../../content/announcements.json";
 
-/** A text in Russian and, once translated, English. */
+/** A text in Russian and English (an announcement may lack English). */
 export interface Localized {
   ru: string;
   en?: string;
@@ -113,7 +114,7 @@ export const galleryContent: { items: GalleryItemContent[] } = galleryJson;
 export const announcements: { items: AnnouncementContent[] } =
   announcementsJson;
 
-/** The text in `lang`, or the Russian text while the translation is missing. */
+/** The text in `lang`, or the Russian text if the translation is missing. */
 export function localize(value: Localized, lang: Lang): string {
   return value[lang]?.trim() || value.ru.trim();
 }

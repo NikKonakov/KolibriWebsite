@@ -1,7 +1,14 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { ICON_NAMES, checkPhotoFolder, validateContent } from "./content.mjs";
+import {
+  ICON_NAMES,
+  SCHEMA,
+  checkPhotoFolder,
+  unknownKeys,
+  unusedFiles,
+  validateContent,
+} from "./content.mjs";
 import { ICONS } from "../../client/lib/icons.ts";
 
 const ROOT = path.resolve(import.meta.dirname, "../..");
@@ -96,6 +103,19 @@ function validContent() {
   };
 }
 
+/** An announcement as the form saves it; `change` edits it. */
+function announcement(change = () => {}) {
+  const item = {
+    date: "2026-09-06",
+    title: text("Концерт", "Concert"),
+    text: text("Ждём всех в субботу.", "See you on Saturday."),
+    photo: "",
+    link: "",
+  };
+  change(item);
+  return item;
+}
+
 /** Runs the check after `change` edits a copy of the valid content. */
 function checkWith(change) {
   const files = validContent();
@@ -111,14 +131,34 @@ describe("validateContent", () => {
     });
   });
 
-  it("requires the Russian text and lists missing English as a warning", () => {
+  it("requires both languages and names the form to fix it in", () => {
     const { errors, warnings } = checkWith((f) => {
       f["hero.json"].title.ru = " ";
       f["hero.json"].lead.en = "";
+      f["reviews.json"].items[0].review = { ru: "Спасибо!" };
     });
-    expect(errors).toEqual(["content/hero.json: title needs the Russian text"]);
+    expect(errors).toEqual([
+      "«Главный экран» (content/hero.json): title has no Russian text; fill it in",
+      "«Главный экран» (content/hero.json): lead has no English text; add the translation",
+      "«Отзывы родителей» (content/reviews.json): items[1].review has no English text; add the translation",
+    ]);
+    expect(warnings).toEqual([]);
+  });
+
+  it("lets an announcement stay in Russian, but not half-translated", () => {
+    const russianOnly = announcement((item) => {
+      item.title.en = "";
+      item.text.en = "";
+    });
+    const titleOnly = announcement((item) => {
+      item.text.en = " ";
+    });
+    const { errors, warnings } = checkWith((f) => {
+      f["announcements.json"].items = [russianOnly, titleOnly];
+    });
+    expect(errors).toEqual([]);
     expect(warnings).toEqual([
-      "content/hero.json: lead has no English text yet (the English page shows the Russian one)",
+      "«Объявления» (content/announcements.json): items[2] has English in only one of the title and the text; fill in both, or neither (the English page then shows it in Russian)",
     ]);
   });
 
@@ -129,36 +169,59 @@ describe("validateContent", () => {
         { ...level, badge: text("12345", "1") },
         { ...level, badge: text("🎄🎄🎄", "2") },
       ];
+      f["site.json"].address.street = "x".repeat(81);
     });
     expect(errors).toEqual([
-      "content/levels.json: items[1].badge (ru) is 5 characters long; the limit is 4",
+      "«Контакты и ссылки» (content/site.json): address.street has 81 characters; shorten it to 80",
+      "«Уровни классов» (content/levels.json): items[1].badge (ru) has 5 characters; shorten it to 4",
     ]);
   });
 
   it("accepts only https links, real email addresses and full phone numbers", () => {
     const { errors } = checkWith((f) => {
-      f["site.json"].links.facebook = "http://facebook.com/kolibri";
-      f["site.json"].links.instagram = "";
-      f["site.json"].email = "kolibri at gmail";
       f["site.json"].phone = "614-0284";
+      f["site.json"].whatsapp = "1 (403) 555-0100";
+      f["site.json"].email = "kolibri at gmail";
+      f["site.json"].links.facebook = "http://facebook.com/kolibri";
+      f["site.json"].links.google = "maps.example.com";
+      f["site.json"].links.library = " ";
     });
+    const form = "«Контакты и ссылки» (content/site.json)";
     expect(errors).toEqual([
-      "content/site.json: phone must be a phone number with the country code, e.g. +1 (403) 614-0284",
-      "content/site.json: email must be an email address, e.g. name@example.com",
-      "content/site.json: links.facebook must start with https://",
+      `${form}: phone is not a phone number with the country code; write it like +1 (403) 614-0284`,
+      `${form}: whatsapp is not a phone number with the country code; write it like +1 (403) 614-0284`,
+      `${form}: email is not an email address; write it like name@example.com`,
+      `${form}: links.facebook does not start with https://; copy the link from the browser's address bar`,
+      `${form}: links.google is not a web address; copy the full link from the browser's address bar`,
+      `${form}: links.library is empty; paste the full link, starting with https://`,
     ]);
   });
 
-  it("requires photos that are in the photo folder", () => {
+  it("takes a phone number as people write it, with the country code", () => {
+    const valid = ["+1 (403) 614-0284", "+14036140284", "+7 912 345-67-89"];
+    const invalid = [
+      "+1 403",
+      "+1 (403) 614-0284 ext 2",
+      "+1 (403) 614-0284-123456",
+    ];
+    for (const phone of [...valid, ...invalid]) {
+      const { errors } = checkWith((f) => {
+        f["site.json"].phone = phone;
+      });
+      expect(errors.length, phone).toBe(invalid.includes(phone) ? 1 : 0);
+    }
+  });
+
+  it("requires photos from the photo library", () => {
     const { errors } = checkWith((f) => {
       f["gallery.json"].items[0].photo = "/photos/missing.jpg";
       f["gallery.json"].items[1].photo = "/gallery/old.webp";
       f["hero.json"].photo = "";
     });
     expect(errors).toEqual([
-      "content/hero.json: photo needs a photo",
-      "content/gallery.json: items[1].photo refers to a photo that is not in content/photos: missing.jpg",
-      "content/gallery.json: items[2].photo must be a photo from the photo library (/photos/…)",
+      "«Главный экран» (content/hero.json): photo has no photo; choose one",
+      "«Фотогалерея» (content/gallery.json): items[1].photo uses missing.jpg, which is not in the «Фото» library (content/photos); choose another photo or upload it again",
+      "«Фотогалерея» (content/gallery.json): items[2].photo is not a photo from the «Фото» library; choose it again",
     ]);
   });
 
@@ -172,37 +235,60 @@ describe("validateContent", () => {
       f["levels.json"].items[0].tone = "pink";
       f["gallery.json"].items.length = 1;
       f["announcements.json"].items = [
-        {
-          date: "2026-02-30",
-          title: text("Концерт", "Concert"),
-          text: text("Ждём всех", "See you"),
-          photo: "",
-          link: "",
-        },
+        announcement((item) => {
+          item.date = "2026-02-30";
+        }),
       ];
     });
     expect(errors).toEqual([
-      "content/programs.json: items has 6 entries; the limit is 5",
-      `content/programs.json: items[1].icon must be one of: ${ICON_NAMES.join(", ")}`,
-      "content/levels.json: items[1].tone must be one of: orange, teal",
-      "content/gallery.json: items needs at least 2 entries",
-      "content/announcements.json: items[1].date must be a date like 2026-09-06",
+      "«Направления и библиотека» (content/programs.json): items has 6 entries, more than 5; delete 1",
+      `«Направления и библиотека» (content/programs.json): items[1].icon must be one of: ${ICON_NAMES.join(", ")}; choose one in the form`,
+      "«Уровни классов» (content/levels.json): items[1].tone must be one of: orange, teal; choose one in the form",
+      "«Фотогалерея» (content/gallery.json): items has 1 entry, fewer than 2; add 1",
+      "«Объявления» (content/announcements.json): items[1].date is not a date; pick one in the form (e.g. 2026-09-06)",
     ]);
   });
 
-  it("reports a missing or broken file", () => {
+  it("reports a missing, broken or misshapen file", () => {
     const files = validContent();
     delete files["reviews.json"];
     files["site.json"] = new SyntaxError("Unexpected token");
+    files["levels.json"] = { items: { badge: "1" } };
+    files["programs.json"].library = "Библиотека";
     expect(validateContent(files, PHOTOS).errors).toEqual([
-      "content/site.json: not valid JSON (Unexpected token)",
-      "content/reviews.json: file is missing",
+      "«Контакты и ссылки» (content/site.json): not valid JSON (Unexpected token); fix it, or restore the file from its history on GitHub",
+      "«Направления и библиотека» (content/programs.json): library is missing or has the wrong shape; restore it from the file's history on GitHub",
+      "«Уровни классов» (content/levels.json): items is not a list; restore it from the file's history on GitHub",
+      "«Отзывы родителей» (content/reviews.json): the file is missing; restore it from its history on GitHub",
+    ]);
+  });
+
+  it("only warns when the page still works", () => {
+    const longText = Array.from({ length: 6 }, (_, i) => `Строка ${i + 1}`);
+    const { errors, warnings } = checkWith((f) => {
+      f["gallery.json"].items.push({ ...f["gallery.json"].items[0] });
+      f["announcements.json"].items = [
+        announcement((item) => {
+          item.text.ru = longText.join("\n");
+        }),
+      ];
+      f["hero.json"].kicker = text("Школа", "School");
+      f["levels.json"].items[0].badge.de = "1";
+    });
+    expect(errors).toEqual([]);
+    expect(warnings).toEqual([
+      "«Главный экран» (content/hero.json): kicker is not used by the site; delete it from the file",
+      "«Уровни классов» (content/levels.json): items[1].badge.de is not used by the site; delete it from the file",
+      "«Фотогалерея» (content/gallery.json): items has 3 photos, an odd number: on phones the last one sits alone in its row; add or remove a photo",
+      expect.stringMatching(
+        /^«Объявления» \(content\/announcements\.json\): items\[1\]\.text \(ru\) is longer than a news card shows .*, so the card ends at «.*Строка 5…»; shorten it$/s,
+      ),
     ]);
   });
 });
 
 describe("checkPhotoFolder", () => {
-  it("flags names the build can't use and names that would clash", () => {
+  it("skips names the build can't use, and stops on names that would clash", () => {
     expect(
       checkPhotoFolder([
         "a.jpg",
@@ -211,27 +297,68 @@ describe("checkPhotoFolder", () => {
         "b-thumb.webp",
         ".DS_Store",
       ]),
+    ).toEqual({
+      errors: [
+        "«Фото» (content/photos/A.png): same name as a.jpg apart from the extension or capitals, so one would replace the other; rename or delete one of them",
+      ],
+      warnings: [
+        '«Фото» (content/photos/my photo.jpg): the build skips this file because of its name; rename it to letters, digits, "-" or "_" with .jpg, .png or .webp',
+        '«Фото» (content/photos/b-thumb.webp): the build skips this file because of its name; rename it to letters, digits, "-" or "_" with .jpg, .png or .webp',
+      ],
+    });
+  });
+});
+
+describe("unusedFiles", () => {
+  it("lists files no form edits and thumbnails without their photo", () => {
+    expect(
+      unusedFiles({
+        entries: [
+          ...Object.keys(SCHEMA),
+          "photos",
+          "thumbs",
+          "why-us.json",
+          ".DS_Store",
+        ],
+        photos: ["stage.webp", "class.jpg"],
+        thumbs: ["stage.webp", "class.webp", "old.webp", "class.png"],
+      }),
     ).toEqual([
-      "content/photos/A.png: same name as a.jpg; rename one of them",
-      'content/photos/my photo.jpg: unusable name; use letters, digits, "-" or "_" and a .jpg, .png or .webp file',
-      'content/photos/b-thumb.webp: unusable name; use letters, digits, "-" or "_" and a .jpg, .png or .webp file',
+      "content/why-us.json is not used by the site; delete it",
+      "content/thumbs/old.webp belongs to no photo in content/photos, so the site doesn't use it; delete it",
+      "content/thumbs/class.png belongs to no photo in content/photos, so the site doesn't use it; delete it",
     ]);
+  });
+});
+
+// The one test that reads content/: it checks only which files and fields
+// exist, never their values. No form can add a file or a field, so a valid
+// save can't break it; a file or field left over from an older version can.
+describe("content/", () => {
+  const dir = path.join(ROOT, "content");
+  const read = (name) =>
+    JSON.parse(fs.readFileSync(path.join(dir, name), "utf8"));
+
+  it("has no files the site doesn't use", () => {
+    expect(
+      unusedFiles({
+        entries: fs.readdirSync(dir),
+        photos: fs.readdirSync(path.join(dir, "photos")),
+        thumbs: fs.readdirSync(path.join(dir, "thumbs")),
+      }),
+    ).toEqual([]);
+  });
+
+  it("has no fields the site doesn't use", () => {
+    const unknown = Object.entries(SCHEMA).flatMap(([name, rule]) =>
+      unknownKeys(read(name), rule).map((key) => `${name}: ${key}`),
+    );
+    expect(unknown).toEqual([]);
   });
 });
 
 describe("icon list", () => {
   it("draws every icon the content check allows, and no others", () => {
     expect(Object.keys(ICONS).sort()).toEqual([...ICON_NAMES].sort());
-  });
-
-  it("offers the same icons in the Pages CMS form", () => {
-    const config = fs.readFileSync(path.join(ROOT, ".pages.yml"), "utf8");
-    // The values of the "icon" component, up to the next component ("photo").
-    const block = config.slice(
-      config.indexOf("\n  icon:"),
-      config.indexOf("\n  photo:"),
-    );
-    const offered = [...block.matchAll(/value: ([a-z-]+)/g)].map((m) => m[1]);
-    expect(offered.sort()).toEqual([...ICON_NAMES].sort());
   });
 });

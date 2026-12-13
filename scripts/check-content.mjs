@@ -2,18 +2,18 @@
  * First build step: checks content/*.json, the files the school edits in
  * Pages CMS, and the photo folder before anything is built.
  *
- * - Mistakes (a missing Russian text, a broken link, a photo that isn't
- *   there, a text over its length limit) stop the build with a list of what
- *   to fix. Vercel then keeps the last good version of the site online.
- * - Texts without an English version are only listed: the English page shows
- *   the Russian text until someone adds a translation.
+ * - Errors (a missing text, a broken link, a list too long, a photo that
+ *   isn't there) mean a broken or unsafe page: the build stops with a list
+ *   of what to fix, and Vercel keeps the last good version of the site online.
+ * - Warnings (an odd number of photos, an announcement too long for its
+ *   card, a file the site doesn't use) are only listed: the page still works.
  *
- * Run it on its own with `pnpm check-content`. The rules are in
- * scripts/lib/content.mjs.
+ * Each message starts with the Pages CMS form to fix it in. Run it on its
+ * own with `pnpm check-content`. The rules are in scripts/lib/content.mjs.
  */
 import fs from "node:fs/promises";
 import path from "node:path";
-import { SCHEMA, validateContent } from "./lib/content.mjs";
+import { SCHEMA, unusedFiles, validateContent } from "./lib/content.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const CONTENT_DIR = path.join(ROOT, "content");
@@ -33,14 +33,33 @@ async function readJson(name) {
   }
 }
 
+/** Names in a folder of content/, or none when the folder doesn't exist. */
+async function list(folder) {
+  try {
+    return await fs.readdir(path.join(CONTENT_DIR, folder));
+  } catch (err) {
+    if (err.code === "ENOENT") return [];
+    throw err;
+  }
+}
+
 const files = {};
 for (const name of Object.keys(SCHEMA)) files[name] = await readJson(name);
-const photoFiles = await fs.readdir(path.join(CONTENT_DIR, "photos"));
+const photos = await list("photos");
 
-const { errors, warnings } = validateContent(files, photoFiles);
+const { errors, warnings } = validateContent(files, photos);
+warnings.push(
+  ...unusedFiles({
+    entries: await list("."),
+    photos,
+    thumbs: await list("thumbs"),
+  }),
+);
 
 if (warnings.length) {
-  console.warn(`Content: ${warnings.length} text(s) still need English:`);
+  console.warn(
+    `Content: ${warnings.length} warning(s); warnings don't stop the build:`,
+  );
   for (const w of warnings) console.warn(`  - ${w}`);
 }
 if (errors.length) {
@@ -51,4 +70,6 @@ if (errors.length) {
   );
   process.exit(1);
 }
-console.log("Content: all files are valid.");
+console.log(
+  warnings.length ? "Content: no errors." : "Content: all files are valid.",
+);

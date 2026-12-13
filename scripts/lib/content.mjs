@@ -1,13 +1,24 @@
 /**
  * Rules for the editable content in content/*.json, the files the school
  * edits in Pages CMS (.pages.yml). validateContent() checks them before
- * every build (scripts/check-content.mjs): a mistake fails the build, so
- * Vercel keeps the last good version of the site online.
+ * every build (scripts/check-content.mjs):
+ * - an error means the page would be broken or unsafe: the build stops, and
+ *   Vercel keeps the last good version of the site online;
+ * - a warning means the page works but looks worse: it is only listed.
+ *
+ * Pages CMS checks most of these rules itself before it saves (required
+ * fields, list sizes, lengths, patterns), so an editor rarely meets an error.
+ * pages-config.spec.mjs keeps the forms and these rules in step.
  *
  * Pure functions, no file access: all of it is unit-tested (content.spec.mjs).
- * Keep the limits here and the maxlength options in .pages.yml in step.
  */
-import { baseName, isPhotoFile, photoFileName } from "./photos.mjs";
+import { collapseBlankLines, excerpt, MAX_TEXT } from "./news.mjs";
+import {
+  PHOTO_LIBRARY,
+  baseName,
+  isPhotoFile,
+  photoFileName,
+} from "./photos.mjs";
 
 /** Icons a card can use (client/lib/icons.ts draws them; .pages.yml lists them). */
 export const ICON_NAMES = [
@@ -30,14 +41,47 @@ export const ICON_NAMES = [
 /** Badge colours of a class level. */
 export const TONES = ["orange", "teal"];
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const PHONE_CHARS = /^[+\d\s().-]+$/;
+/**
+ * The Pages CMS form that edits each file (its label in .pages.yml). Every
+ * message starts with it, so whoever reads the build log knows where to fix.
+ */
+export const FORMS = {
+  "hero.json": "Главный экран",
+  "programs.json": "Направления и библиотека",
+  "levels.json": "Уровни классов",
+  "gallery.json": "Фотогалерея",
+  "announcements.json": "Объявления",
+  "reviews.json": "Отзывы родителей",
+  "site.json": "Контакты и ссылки",
+};
+
+/** An email address; the contacts form uses the same pattern. */
+export const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/**
+ * A phone number with the country code: "+", then 10 to 15 digits with
+ * spaces, brackets, dots or dashes between them, e.g. "+1 (403) 614-0284".
+ * The call and WhatsApp links use its digits. The contacts form uses the
+ * same pattern.
+ */
+export const PHONE = /^\+(?:[ ().-]*[0-9]){10,15}[ ().-]*$/;
+
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 // --- Rule builders: each describes one kind of field. ---
+// `warn` (optional) returns a problem that leaves the page working, e.g. a
+// text the page cuts short; it is listed as a warning.
 
-/** Text in Russian (required) and English (optional, may wait for a translation). */
-const localized = (max) => ({ type: "localized", max });
+/**
+ * Text in Russian and English. English is required too, except where the
+ * page can show the whole item in Russian instead (announcements).
+ */
+const localized = (max, { requireEnglish = true, warn } = {}) => ({
+  type: "localized",
+  max,
+  requireEnglish,
+  warn,
+});
 /** One-language text, e.g. an address line. */
 const plain = (max, { required = true } = {}) => ({
   type: "plain",
@@ -53,8 +97,14 @@ const photo = ({ required = true } = {}) => ({ type: "photo", required });
 const choice = (values) => ({ type: "choice", values });
 /** A calendar day, "YYYY-MM-DD". */
 const day = () => ({ type: "date" });
-const object = (fields) => ({ type: "object", fields });
-const list = (item, min, max) => ({ type: "list", item, min, max });
+const object = (fields, { warn } = {}) => ({ type: "object", fields, warn });
+const list = (item, min, max, { warn } = {}) => ({
+  type: "list",
+  item,
+  min,
+  max,
+  warn,
+});
 
 const fact = object({ value: localized(40), label: localized(60) });
 const card = (titleMax, textMax) =>
@@ -63,6 +113,47 @@ const card = (titleMax, textMax) =>
     title: localized(titleMax),
     text: localized(textMax),
   });
+
+// --- Warnings: the page still works. ---
+
+const isBlank = (value) =>
+  value === undefined ||
+  value === null ||
+  (typeof value === "string" && !value.trim());
+
+/** Phones show the gallery in two columns: an odd count leaves one photo alone. */
+const oddCount = (items) =>
+  items.length % 2
+    ? `has ${items.length} photos, an odd number: on phones the last one sits alone in its row; add or remove a photo`
+    : undefined;
+
+/** The last words of `text`, about 40 characters, on one line. */
+function lastWords(text) {
+  const chars = [...text.replace(/\s+/g, " ")];
+  if (chars.length <= 40) return chars.join("");
+  const end = chars.slice(-40).join("");
+  return "…" + end.replace(/^\S*\s/, "");
+}
+
+/**
+ * A news card shows about five lines (scripts/lib/news.mjs); the page cuts
+ * a longer announcement as it cuts a Facebook post.
+ */
+function cutOnCard(text) {
+  const written = collapseBlankLines(text);
+  const shown = excerpt(written);
+  return shown === written
+    ? undefined
+    : `is longer than a news card shows (5 lines of about 36 characters; a line break starts a new line), so the card ends at «${lastWords(shown)}»; shorten it`;
+}
+
+/** An announcement appears in English only with both its texts translated. */
+function halfTranslated(item) {
+  const [title, text] = [item.title, item.text].map((t) => !isBlank(t?.en));
+  return title !== text
+    ? "has English in only one of the title and the text; fill in both, or neither (the English page then shows it in Russian)"
+    : undefined;
+}
 
 /** What each content file must contain. */
 export const SCHEMA = {
@@ -119,17 +210,22 @@ export const SCHEMA = {
   }),
   "gallery.json": object({
     // Two at least: one photo would sit alone in the two-column phone grid.
-    items: list(object({ photo: photo(), alt: localized(150) }), 2, 40),
+    items: list(object({ photo: photo(), alt: localized(150) }), 2, 40, {
+      warn: oddCount,
+    }),
   }),
   "announcements.json": object({
     items: list(
-      object({
-        date: day(),
-        title: localized(100),
-        text: localized(600),
-        photo: photo({ required: false }),
-        link: httpsUrl({ required: false }),
-      }),
+      object(
+        {
+          date: day(),
+          title: localized(100, { requireEnglish: false }),
+          text: localized(MAX_TEXT, { requireEnglish: false, warn: cutOnCard }),
+          photo: photo({ required: false }),
+          link: httpsUrl({ required: false }),
+        },
+        { warn: halfTranslated },
+      ),
       0,
       10,
     ),
@@ -139,10 +235,10 @@ export const SCHEMA = {
 /** Number of characters as people count them (an emoji is one). */
 const length = (text) => [...text].length;
 
-const isBlank = (value) =>
-  value === undefined ||
-  value === null ||
-  (typeof value === "string" && !value.trim());
+const entries = (count) => `${count} ${count === 1 ? "entry" : "entries"}`;
+
+const isRecord = (value) =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
 
 /** True for an existing calendar day written as "YYYY-MM-DD" (not "2026-02-30"). */
 function isRealDate(value) {
@@ -158,141 +254,235 @@ function isRealDate(value) {
  * `at` is the human-readable location, e.g. "items[2].title".
  */
 function check(value, rule, at, ctx) {
-  const fail = (problem) => ctx.errors.push(`${ctx.file}: ${at} ${problem}`);
+  const where = `${ctx.form}: ${at || "the file"}`;
+  const fail = (problem) => ctx.errors.push(`${where} ${problem}`);
+  const warn = (problem) => ctx.warnings.push(`${where} ${problem}`);
+  /** Runs `rule.warn` only on a value without errors: those come first. */
+  const warnIfValid = (errorsBefore) => {
+    const problem = ctx.errors.length === errorsBefore && rule.warn?.(value);
+    if (problem) warn(problem);
+  };
+  const tooLong = (text) =>
+    `has ${length(text)} characters; shorten it to ${rule.max}`;
 
   switch (rule.type) {
     case "localized": {
-      if (typeof value !== "object" || value === null || Array.isArray(value)) {
-        fail("must have a Russian and an English text");
+      if (!isRecord(value)) {
+        fail("is not a text in Russian and English; enter it in the form");
         return;
       }
-      if (isBlank(value.ru)) fail("needs the Russian text");
+      if (isBlank(value.ru)) fail("has no Russian text; fill it in");
+      if (rule.requireEnglish && isBlank(value.en)) {
+        fail("has no English text; add the translation");
+      }
       for (const lang of ["ru", "en"]) {
         const text = value[lang];
         if (isBlank(text)) continue;
-        if (typeof text !== "string") fail(`(${lang}) must be text`);
-        else if (length(text) > rule.max) {
-          fail(
-            `(${lang}) is ${length(text)} characters long; the limit is ${rule.max}`,
-          );
+        if (typeof text !== "string") {
+          fail(`(${lang}) is not text; enter it in the form`);
+        } else if (length(text) > rule.max) {
+          fail(`(${lang}) ${tooLong(text)}`);
+        } else {
+          const problem = rule.warn?.(text.trim());
+          if (problem) warn(`(${lang}) ${problem}`);
         }
-      }
-      if (isBlank(value.en) && !isBlank(value.ru)) {
-        ctx.warnings.push(
-          `${ctx.file}: ${at} has no English text yet (the English page shows the Russian one)`,
-        );
       }
       return;
     }
     case "plain":
       if (isBlank(value)) {
-        if (rule.required) fail("is required");
-      } else if (typeof value !== "string") fail("must be text");
-      else if (length(value) > rule.max) {
-        fail(`is ${length(value)} characters long; the limit is ${rule.max}`);
-      }
+        if (rule.required) fail("is empty; fill it in");
+      } else if (typeof value !== "string") {
+        fail("is not text; enter it in the form");
+      } else if (length(value) > rule.max) fail(tooLong(value));
       return;
     case "email":
       if (typeof value !== "string" || !EMAIL.test(value.trim())) {
-        fail("must be an email address, e.g. name@example.com");
+        fail("is not an email address; write it like name@example.com");
       }
       return;
-    case "phone": {
-      const digits = typeof value === "string" ? value.replace(/\D/g, "") : "";
-      if (
-        typeof value !== "string" ||
-        !PHONE_CHARS.test(value) ||
-        digits.length < 10 ||
-        digits.length > 15
-      ) {
+    case "phone":
+      if (typeof value !== "string" || !PHONE.test(value)) {
         fail(
-          "must be a phone number with the country code, e.g. +1 (403) 614-0284",
+          "is not a phone number with the country code; write it like +1 (403) 614-0284",
         );
       }
       return;
-    }
     case "url":
       if (isBlank(value)) {
-        if (rule.required) fail("is required");
+        if (rule.required) {
+          fail("is empty; paste the full link, starting with https://");
+        }
         return;
       }
       try {
-        if (new URL(value).protocol !== "https:")
-          fail("must start with https://");
+        if (new URL(value).protocol !== "https:") {
+          fail(
+            "does not start with https://; copy the link from the browser's address bar",
+          );
+        }
       } catch {
-        fail("must be a full web address starting with https://");
+        fail(
+          "is not a web address; copy the full link from the browser's address bar",
+        );
       }
       return;
     case "photo": {
       if (isBlank(value)) {
-        if (rule.required) fail("needs a photo");
+        if (rule.required) fail("has no photo; choose one");
         return;
       }
       const file = photoFileName(value);
-      if (!file) fail("must be a photo from the photo library (/photos/…)");
-      else if (!ctx.photos.has(file))
-        fail(`refers to a photo that is not in content/photos: ${file}`);
+      if (!file) {
+        fail(
+          `is not a photo from the «${PHOTO_LIBRARY}» library; choose it again`,
+        );
+      } else if (!ctx.photos.has(file)) {
+        fail(
+          `uses ${file}, which is not in the «${PHOTO_LIBRARY}» library (content/photos); choose another photo or upload it again`,
+        );
+      }
       return;
     }
     case "choice":
-      if (!rule.values.includes(value))
-        fail(`must be one of: ${rule.values.join(", ")}`);
+      if (!rule.values.includes(value)) {
+        fail(
+          `must be one of: ${rule.values.join(", ")}; choose one in the form`,
+        );
+      }
       return;
     case "date":
-      if (!isRealDate(value)) fail("must be a date like 2026-09-06");
+      if (!isRealDate(value)) {
+        fail("is not a date; pick one in the form (e.g. 2026-09-06)");
+      }
       return;
-    case "object":
-      if (typeof value !== "object" || value === null || Array.isArray(value)) {
-        fail("is missing or has the wrong shape");
+    case "object": {
+      if (!isRecord(value)) {
+        fail(
+          "is missing or has the wrong shape; restore it from the file's history on GitHub",
+        );
         return;
       }
+      const errorsBefore = ctx.errors.length;
       for (const [key, fieldRule] of Object.entries(rule.fields)) {
         check(value[key], fieldRule, at ? `${at}.${key}` : key, ctx);
       }
+      warnIfValid(errorsBefore);
       return;
-    case "list":
+    }
+    case "list": {
       if (!Array.isArray(value)) {
-        fail("must be a list");
+        fail("is not a list; restore it from the file's history on GitHub");
         return;
       }
-      if (value.length < rule.min) fail(`needs at least ${rule.min} entries`);
-      if (value.length > rule.max)
-        fail(`has ${value.length} entries; the limit is ${rule.max}`);
+      const errorsBefore = ctx.errors.length;
+      if (value.length < rule.min) {
+        fail(
+          `has ${entries(value.length)}, fewer than ${rule.min}; add ${rule.min - value.length}`,
+        );
+      }
+      if (value.length > rule.max) {
+        fail(
+          `has ${entries(value.length)}, more than ${rule.max}; delete ${value.length - rule.max}`,
+        );
+      }
       value.forEach((item, i) =>
         check(item, rule.item, `${at}[${i + 1}]`, ctx),
       );
+      warnIfValid(errorsBefore);
       return;
+    }
     default:
       throw new Error(`Unknown rule type: ${rule.type}`);
   }
 }
 
 /**
- * Finds problems in the photo folder itself: names the build would skip, and
- * two files that would produce the same web photo ("a.jpg" and "a.png").
+ * Keys in `value` that `rule` doesn't describe, e.g. ["kicker",
+ * "items[2].note"]. The forms never write them, but they keep any that are
+ * already there (merge in .pages.yml), so a field removed from the forms
+ * must also be deleted from the file by hand.
+ * @returns {string[]} their locations
+ */
+export function unknownKeys(value, rule, at = "") {
+  const inside = (key) => (at ? `${at}.${key}` : key);
+  if (rule.type === "list" && Array.isArray(value)) {
+    return value.flatMap((item, i) =>
+      unknownKeys(item, rule.item, `${at}[${i + 1}]`),
+    );
+  }
+  if (!isRecord(value)) return [];
+  if (rule.type === "localized") {
+    return Object.keys(value)
+      .filter((key) => key !== "ru" && key !== "en")
+      .map(inside);
+  }
+  if (rule.type !== "object") return [];
+  return Object.entries(value).flatMap(([key, child]) =>
+    Object.hasOwn(rule.fields, key)
+      ? unknownKeys(child, rule.fields[key], inside(key))
+      : [inside(key)],
+  );
+}
+
+/**
+ * Files in content/ the site doesn't use: anything but the files in SCHEMA
+ * and the two photo folders, and hand-made thumbnails (content/thumbs/)
+ * whose photo is gone. No form creates them: they are left over from older
+ * versions of the site or were added by hand.
+ * @param {{ entries: string[], photos: string[], thumbs: string[] }} folders
+ *   names in content/, content/photos/ and content/thumbs/
+ * @returns {string[]} warnings
+ */
+export function unusedFiles({ entries, photos, thumbs }) {
+  const used = new Set([...Object.keys(SCHEMA), "photos", "thumbs"]);
+  const photoNames = new Set(photos.filter(isPhotoFile).map(baseName));
+  const visible = (names) => names.filter((name) => !name.startsWith("."));
+  return [
+    ...visible(entries)
+      .filter((name) => !used.has(name))
+      .map((name) => `content/${name} is not used by the site; delete it`),
+    ...visible(thumbs)
+      .filter(
+        (name) => !(name.endsWith(".webp") && photoNames.has(baseName(name))),
+      )
+      .map(
+        (name) =>
+          `content/thumbs/${name} belongs to no photo in content/photos, so the site doesn't use it; delete it`,
+      ),
+  ];
+}
+
+/**
+ * Checks the photo folder itself. A name the build can't use only means the
+ * file is skipped: a warning (content that uses it fails on its own). Two
+ * files that would produce the same web photo ("a.jpg" and "a.png") are an
+ * error: one would replace the other on the page.
  * @param {string[]} files names in content/photos/
- * @returns {string[]} problems
+ * @returns {{ errors: string[], warnings: string[] }}
  */
 export function checkPhotoFolder(files) {
-  const problems = [];
+  const errors = [];
+  const warnings = [];
   const seen = new Map();
+  const where = (file) => `«${PHOTO_LIBRARY}» (content/photos/${file})`;
   for (const file of files) {
     if (file.startsWith(".")) continue;
     if (!isPhotoFile(file)) {
-      problems.push(
-        `content/photos/${file}: unusable name; use letters, digits, "-" or "_" and a .jpg, .png or .webp file`,
+      warnings.push(
+        `${where(file)}: the build skips this file because of its name; rename it to letters, digits, "-" or "_" with .jpg, .png or .webp`,
       );
       continue;
     }
     const key = baseName(file).toLowerCase();
     if (seen.has(key)) {
-      problems.push(
-        `content/photos/${file}: same name as ${seen.get(key)}; rename one of them`,
+      errors.push(
+        `${where(file)}: same name as ${seen.get(key)} apart from the extension or capitals, so one would replace the other; rename or delete one of them`,
       );
     }
     seen.set(key, file);
   }
-  return problems;
+  return { errors, warnings };
 }
 
 /**
@@ -303,18 +493,26 @@ export function checkPhotoFolder(files) {
  * @returns {{ errors: string[], warnings: string[] }}
  */
 export function validateContent(files, photoFiles) {
-  const errors = checkPhotoFolder(photoFiles);
-  const warnings = [];
+  const { errors, warnings } = checkPhotoFolder(photoFiles);
   const photos = new Set(photoFiles);
   for (const [name, rule] of Object.entries(SCHEMA)) {
-    const file = `content/${name}`;
+    const form = `«${FORMS[name]}» (content/${name})`;
     const data = files[name];
     if (data === undefined) {
-      errors.push(`${file}: file is missing`);
+      errors.push(
+        `${form}: the file is missing; restore it from its history on GitHub`,
+      );
     } else if (data instanceof Error) {
-      errors.push(`${file}: not valid JSON (${data.message})`);
+      errors.push(
+        `${form}: not valid JSON (${data.message}); fix it, or restore the file from its history on GitHub`,
+      );
     } else {
-      check(data, rule, "", { file, errors, warnings, photos });
+      check(data, rule, "", { form, errors, warnings, photos });
+      for (const key of unknownKeys(data, rule)) {
+        warnings.push(
+          `${form}: ${key} is not used by the site; delete it from the file`,
+        );
+      }
     }
   }
   return { errors, warnings };
