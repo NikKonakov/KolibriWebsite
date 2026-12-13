@@ -49,7 +49,9 @@ To check a production build: `pnpm build`, then `npx vite preview`. It sends the
 
 **The News section shows the 6 latest posts of the school's Facebook Page. The build downloads them, so Google reads them as part of the page.**
 
-- Every card gets a title: the post's first line, or its first sentence.
+- Every card gets a title: the post's first line, or its first sentence. A
+  sentence too long for a title stops at a comma and goes on in the text
+  after "…".
 - One-line posts under 80 characters, usually reel captions, are skipped.
 - A GitHub Action rebuilds the site every morning, so new posts appear within a day.
 

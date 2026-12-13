@@ -16,12 +16,19 @@ const MAX_TITLE = 100;
 const MIN_ONE_LINE = 80;
 
 /**
- * End of a sentence: . ! ? or …, with any closing quotes, brackets or emoji,
- * then a space and a word that doesn't start in lowercase, or the end of the
- * text. So «2026 г. в 15:00» and the initials in «А. С. Пушкин» don't end one.
+ * End of a sentence: . ! ? or …, with any closing quotes, brackets or emoji
+ * (also emoji after a space, as in «…в «Колибри»! ❤️»), then a space and a
+ * word that doesn't start in lowercase, or the end of the text. So
+ * «2026 г. в 15:00» and the initials in «А. С. Пушкин» don't end one.
  */
 const SENTENCE_END =
-  /(?:[!?…]|(?<!(?:^|[\s(«"„])\p{Lu})\.)[.!?…]*[»"”')\]\p{Extended_Pictographic}\u{FE0F}]*(?=\s+[^\s\p{Ll}]|\s*$)/gu;
+  /(?:[!?…]|(?<!(?:^|[\s(«"„])\p{Lu})\.)[.!?…]*[»"”')\]\p{Extended_Pictographic}\u{FE0F}\u{200D}]*(?:[^\S\n]*[\p{Extended_Pictographic}\u{FE0F}\u{200D}]+)*(?=\s+[^\s\p{Ll}]|\s*$)/gu;
+
+/** A break inside a sentence where a long title can stop: , ; : or a dash. */
+const CLAUSE_BREAK = /[,;:](?=\s)|\s[—–-](?=\s)/gu;
+
+/** A long title stops at a clause break only from this many characters on. */
+const MIN_CLAUSE_TITLE = 40;
 
 const CALGARY_DATE = new Intl.DateTimeFormat("en-CA", {
   timeZone: "America/Edmonton",
@@ -69,10 +76,27 @@ function firstSentenceEnd(text) {
 }
 
 /**
+ * The start of a sentence too long for a title: up to the last clause break
+ * within `max` characters, otherwise up to the last whole word. Always a
+ * prefix of `sentence`, without the "…".
+ */
+function titleHead(sentence, max) {
+  let breakAt = 0;
+  for (const match of sentence.slice(0, max).matchAll(CLAUSE_BREAK)) {
+    if (match.index >= MIN_CLAUSE_TITLE) breakAt = match.index;
+  }
+  return breakAt
+    ? sentence.slice(0, breakAt).trimEnd()
+    : shorten(sentence, max + 1).slice(0, -1);
+}
+
+/**
  * Splits a post into a card title and text, so every card has a title:
  * - a first line of up to 100 characters is the title, as in
  *   "«Стихи с чаем» — поэтическая встреча"; the rest is the text;
- * - otherwise the first sentence is the title (shortened if needed).
+ * - otherwise the first sentence is the title;
+ * - a first sentence longer than 100 characters is cut at a comma or dash
+ *   (or a word) and goes on in the text after "…", so none of it is lost.
  * A single short line becomes a title with empty text.
  * @returns {{ title: string, text: string }}
  */
@@ -83,10 +107,20 @@ export function splitTitle(message) {
   if (firstLine.length <= MAX_TITLE) return { title: firstLine, text: rest };
 
   const end = firstSentenceEnd(firstLine);
-  const afterTitle = firstLine.slice(end).trim();
+  const sentence = firstLine.slice(0, end);
+  if (sentence.length <= MAX_TITLE) {
+    const afterTitle = firstLine.slice(end).trim();
+    return {
+      title: sentence,
+      text: [afterTitle, rest].filter(Boolean).join("\n"),
+    };
+  }
+
+  const head = titleHead(sentence, MAX_TITLE - 1);
+  const tail = firstLine.slice(head.length).replace(/^[\s,;:—–-]+/u, "");
   return {
-    title: shorten(firstLine.slice(0, end), MAX_TITLE),
-    text: [afterTitle, rest].filter(Boolean).join("\n"),
+    title: head + "…",
+    text: ["…" + tail, rest].filter(Boolean).join("\n"),
   };
 }
 

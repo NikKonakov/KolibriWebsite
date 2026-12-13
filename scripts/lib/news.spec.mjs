@@ -127,6 +127,24 @@ describe("splitTitle", () => {
     expect(title.length).toBeLessThanOrEqual(100);
     expect(title.endsWith("слово…")).toBe(true);
   });
+
+  it("cuts a long first sentence at a comma and goes on in the text", () => {
+    const post =
+      "От всей души благодарим Евгения Габера, актёра Русского театра Калгари, за выступление на поэтическом вечере «Стихи с чаем» в школе «Колибри»! ❤️\nЕвгений, спасибо!";
+    expect(splitTitle(post)).toEqual({
+      title:
+        "От всей души благодарим Евгения Габера, актёра Русского театра Калгари…",
+      text: "…за выступление на поэтическом вечере «Стихи с чаем» в школе «Колибри»! ❤️\nЕвгений, спасибо!",
+    });
+  });
+
+  it("keeps emoji after a space with their sentence", () => {
+    const first = "Спасибо всем, кто пришёл на наш праздник в субботу! 🎉 ❤️ ";
+    expect(splitTitle(first.repeat(2).trim() + "\nЕщё строка")).toEqual({
+      title: "Спасибо всем, кто пришёл на наш праздник в субботу! 🎉 ❤️",
+      text: first.trim() + "\nЕщё строка",
+    });
+  });
 });
 
 describe("collapseBlankLines and shorten", () => {
@@ -254,13 +272,12 @@ describe("toNewsItem", () => {
       expect(items[1]).toBeNull();
     });
 
-    it("titles post 3 with its first sentence, shortened", () => {
+    it("titles post 3 with its first sentence, cut at a comma", () => {
       expect(items[2].title.ru).toBe(
-        "В школе «Колибри» мы стремимся не только обучать детей русскому языку, но и расширять их культурный…",
+        "В школе «Колибри» мы стремимся не только обучать детей русскому языку…",
       );
-      expect(items[2].title.ru.length).toBeLessThanOrEqual(100);
-      expect(items[2].text.ru.startsWith("Наши исторические экскурсии")).toBe(
-        true,
+      expect(items[2].text.ru).toBe(
+        "…но и расширять их культурный и исторический кругозор.\nНаши исторические экскурсии …",
       );
     });
 
