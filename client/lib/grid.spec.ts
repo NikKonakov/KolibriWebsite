@@ -29,7 +29,6 @@ describe("gridClass", () => {
     expect(gridClass(4, GRIDS.levels)).toBe(
       "grid gap-4 sm:grid-cols-2 lg:grid-cols-4",
     );
-    expect(gridClass(4, GRIDS.reviews)).toBe("grid gap-4 md:grid-cols-2");
     expect(gridClass(12, GRIDS.gallery)).toBe(
       "grid grid-cols-2 gap-2 md:grid-cols-3 lg:grid-cols-4",
     );
@@ -56,7 +55,6 @@ describe("gridClass", () => {
     expect(gridClass(1, GRIDS.levels)).toBe(
       "grid gap-4 sm:grid-cols-2 lg:grid-cols-4",
     );
-    expect(gridClass(1, GRIDS.reviews)).toBe("grid gap-4 md:grid-cols-2");
     expect(gridClass(1, GRIDS.news)).toBe(
       "grid gap-4 sm:grid-cols-2 lg:grid-cols-3",
     );

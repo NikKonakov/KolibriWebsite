@@ -1,10 +1,13 @@
 /**
  * Grid columns that follow the number of cards. The school sets how many
- * programs, levels, reviews, photos and announcements there are in Pages
- * CMS, and fixed column classes leave a card alone in the last row for some
- * counts. So each breakpoint takes the column count that suits the number
- * of cards. The list limits in scripts/lib/content.mjs keep every count
- * the forms allow within the `cards` below (grid-limits.spec.mjs).
+ * programs, levels, photos and announcements there are in Pages CMS, and
+ * fixed column classes leave a card alone in the last row for some counts.
+ * So each breakpoint takes the column count that suits the number of cards.
+ * The list limits in scripts/lib/content.mjs keep every count the forms
+ * allow within the `cards` below (grid-limits.spec.mjs).
+ *
+ * Reviews are not here: they keep two columns, and an odd last review
+ * spans both (ReviewsSection.tsx).
  */
 
 type Breakpoint = "base" | "sm" | "md" | "lg";
@@ -34,12 +37,6 @@ export const GRIDS = {
     cards: [1, 6],
     gap: "gap-4",
     columns: { sm: [1, 2], lg: [2, 4] },
-  },
-  /** With no reviews, the section is hidden. */
-  reviews: {
-    cards: [1, 12],
-    gap: "gap-4",
-    columns: { md: [1, 2] },
   },
   /**
    * Photos stay two abreast on phones, so an odd number leaves one alone:

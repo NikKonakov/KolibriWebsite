@@ -1,6 +1,6 @@
 # Kolibri School website
 
-As of 2026-12-13
+As of 2026-12-14
 
 1. [Start here](#start-here): requirements and commands
 2. [Where things live](#where-things-live): texts, facts and photos
@@ -43,6 +43,7 @@ To check a production build: `pnpm build`, then `npx vite preview`. It sends the
 | --------------------------------------- | ------------------------------------------------------------------------------------------ |
 | Hero, programs, levels, reviews         | `content/*.json`, edited in Pages CMS (the forms are in `.pages.yml`)                      |
 | Menu, buttons, headings, notes          | `client/i18n/translations.ts`; TypeScript checks both languages match                      |
+| "Why parents choose Kolibri" section    | `client/i18n/translations.ts`, with the interface texts                                    |
 | Phone, address, links, title for Google | `content/site.json` (the form «Контакты и ссылки»)                                         |
 | Logo                                    | `public/logo.webp`, set in `client/content/school.ts`                                      |
 | "School life" photos                    | `content/photos/`, listed in `content/gallery.json`; optional squares in `content/thumbs/` |
@@ -65,7 +66,7 @@ To check a production build: `pnpm build`, then `npx vite preview`. It sends the
 | «Отзывы родителей»         | `reviews.json`       | Up to 12 parents' reviews; with none, the section is hidden          |
 | «Контакты и ссылки»        | `site.json`          | Phone, WhatsApp, email, address, links, the title and text in Google |
 
-- **Rows of cards**: the site picks the number of columns from the number of cards, so a card never sits alone at the end; that is why the lists have limits. With an odd number of photos, the last one is centred under the others.
+- **Rows of cards**: the site picks the number of columns from the number of cards, so a card never sits alone at the end; that is why the lists have limits. With an odd number of photos, the last one is centred under the others. Reviews stand two abreast from tablets up, and an odd last review fills the whole row.
 - **Texts** sit in Russian and English side by side, and the forms require both. Only an announcement may stay in Russian: the English page then shows it in Russian. Translate both its title and its text, or neither.
 - **Announcements** appear among the Facebook posts by date, 6 news cards in all. An announcement's link reads «Подробнее» ("Read more"), or «Читать в Facebook» when it leads to Facebook.
 - **Photos** (JPG, PNG or WebP, up to 20 MB) are stored in `content/photos/` under a generated name of 24 letters and digits, so two uploads never clash. The site shows only copies made by the build: at most 1600 px, plus a 600×600 square for the gallery, both without metadata such as the place where the photo was taken. A hand-made square in `content/thumbs/<name>.webp` replaces the automatic crop.
@@ -91,7 +92,7 @@ One-time setup (by someone who manages this repository):
 - Every card gets a title: the post's first line, or its first sentence. A
   sentence too long for a title stops at a comma and goes on in the text
   after "…".
-- One-line posts under 80 characters, usually reel captions, are skipped.
+- A one-line post becomes a card with only a title.
 - A GitHub Action rebuilds the site every morning, so new posts appear within a day. The «Обновить новости из Facebook» button in Pages CMS runs it at once.
 
 One-time setup (about 30 minutes, by someone who manages the Page):

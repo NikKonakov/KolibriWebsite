@@ -32,6 +32,16 @@
     },
     {
       "name": {
+        "ru": "Алла Колядова",
+        "en": "Alla Kolyadova"
+      },
+      "review": {
+        "ru": "Спасибо, Светлана, что благодаря Вашей активности, у нас появился еще один приятный бонус! Тем более, связанный с книгами! Не сомневаемся, что Вам удастся, как обычно, пополнить библиотеку интересными экземплярами!",
+        "en": "Thank you, Svetlana! Thanks to your energy we have one more lovely bonus, and it's about books! We have no doubt you'll fill the library with great titles, as always!"
+      }
+    },
+    {
+      "name": {
         "ru": "Jyldyz Oskoeva",
         "en": "Jyldyz Oskoeva"
       },

@@ -398,7 +398,7 @@ content:
     fields:
       - name: items
         label: Отзывы
-        description: "Только отзывы о занятиях в школе. Без отзывов раздел не показывается."
+        description: "Без отзывов раздел не показывается."
         type: object
         list: { max: 12, collapsible: true }
         fields:

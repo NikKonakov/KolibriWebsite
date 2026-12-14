@@ -1,9 +1,9 @@
 /**
  * Every visible text in Russian and English, from two sources: interface
- * texts (menus, buttons, headings, labels) are written below; the school's
- * texts come from content/*.json, which the school edits in Pages CMS, both
- * languages side by side. TypeScript checks both languages against
- * `UiTexts`, so the interface texts can't drift apart.
+ * texts (menus, buttons, headings, labels) and the Why us section are
+ * written below; the school's texts come from content/*.json, which the
+ * school edits in Pages CMS, both languages side by side. TypeScript checks
+ * both languages against `UiTexts`, so the interface texts can't drift apart.
  */
 import type { Lang } from "./detect";
 import {
@@ -44,6 +44,9 @@ export interface Review {
   review: string;
 }
 
+export type FeatureId =
+  "teachers" | "individual" | "creative" | "talents" | "atmosphere";
+
 /** Interface texts, written below in both languages. */
 interface UiTexts {
   meta: {
@@ -68,6 +71,12 @@ interface UiTexts {
     nav: { directions: string; levels: string; news: string; contact: string };
   };
   hero: { cta: string };
+  whyUs: {
+    heading: string;
+    intro: string;
+    /** The icon and tile colour of each reason are in WhyUs.tsx. */
+    items: Record<FeatureId, { title: string; text: string }>;
+  };
   directions: {
     heading: string;
     library: {
@@ -159,6 +168,33 @@ const ru: UiTexts = {
     },
   },
   hero: { cta: "Записаться на пробный урок" },
+  whyUs: {
+    heading: "Почему родители выбирают «Колибри»",
+    intro:
+      "Русский язык здесь — не скучная обязанность, а часть живой и дружной жизни.",
+    items: {
+      teachers: {
+        title: "Опытные преподаватели",
+        text: "Профессионалы с многолетним опытом, влюблённые в русский язык и культуру.",
+      },
+      individual: {
+        title: "Индивидуальный подход",
+        text: "Учитываем уровень, возраст и интересы каждого ребёнка.",
+      },
+      creative: {
+        title: "Креативные методики",
+        text: "Игры, проекты, театр и кино — учимся через творчество и живое общение.",
+      },
+      talents: {
+        title: "Развитие талантов",
+        text: "Концерты, выступления и проекты помогают детям раскрыться.",
+      },
+      atmosphere: {
+        title: "Дружелюбная атмосфера",
+        text: "Семейная обстановка: каждый ребёнок — часть большой команды.",
+      },
+    },
+  },
   directions: {
     heading: "Направления школы",
     library: {
@@ -232,6 +268,33 @@ const en: UiTexts = {
     },
   },
   hero: { cta: "Book a trial lesson" },
+  whyUs: {
+    heading: "Why parents choose Kolibri",
+    intro:
+      "Here Russian isn't a chore: it's part of a lively, friendly community.",
+    items: {
+      teachers: {
+        title: "Experienced teachers",
+        text: "Professionals with many years of experience who love the Russian language and culture.",
+      },
+      individual: {
+        title: "Individual approach",
+        text: "We take each child's level, age and interests into account.",
+      },
+      creative: {
+        title: "Creative methods",
+        text: "Games, projects, theatre and film: learning through creativity and real conversation.",
+      },
+      talents: {
+        title: "Growing talents",
+        text: "Concerts, performances and projects help children open up.",
+      },
+      atmosphere: {
+        title: "Friendly atmosphere",
+        text: "A family feel: every child is part of a big team.",
+      },
+    },
+  },
   directions: {
     heading: "Our programs",
     library: {

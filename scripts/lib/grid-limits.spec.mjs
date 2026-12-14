@@ -11,7 +11,8 @@ const limits = (file) => {
 
 // The forms and the content check allow only list sizes the page lays out
 // without a card alone in the last row (client/lib/grid.spec.ts checks
-// every count in GRIDS[...].cards).
+// every count in GRIDS[...].cards). Reviews need no such limit: an odd last
+// review spans both columns (ReviewsSection.tsx).
 describe("list limits fit the grids", () => {
   it("programs: the programs plus the library card", () => {
     const { min, max } = limits("programs.json");
@@ -23,12 +24,6 @@ describe("list limits fit the grids", () => {
     const { min, max } = limits("levels.json");
     expect(min).toBeGreaterThanOrEqual(GRIDS.levels.cards[0]);
     expect(max).toBeLessThanOrEqual(GRIDS.levels.cards[1]);
-  });
-
-  it("reviews: none hides the section", () => {
-    const { min, max } = limits("reviews.json");
-    expect(Math.max(min, 1)).toBeGreaterThanOrEqual(GRIDS.reviews.cards[0]);
-    expect(max).toBeLessThanOrEqual(GRIDS.reviews.cards[1]);
   });
 
   it("gallery", () => {
