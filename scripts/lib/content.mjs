@@ -78,12 +78,18 @@ const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 /**
  * Text in Russian and English. English is required too, except where the
- * page can show the whole item in Russian instead (announcements).
+ * page can show the whole item in Russian instead (announcements). A text
+ * longer than `max` (the form's maxlength) is an error, unless the page
+ * cuts it to fit anyway (`cutToFit`, a news card): then only `warn` lists it.
  */
-const localized = (max, { requireEnglish = true, warn } = {}) => ({
+const localized = (
+  max,
+  { requireEnglish = true, cutToFit = false, warn } = {},
+) => ({
   type: "localized",
   max,
   requireEnglish,
+  cutToFit,
   warn,
 });
 /** One-language text, e.g. an address line. */
@@ -284,7 +290,11 @@ export const SCHEMA = {
         {
           date: day(),
           title: localized(100, { requireEnglish: false }),
-          text: localized(MAX_TEXT, { requireEnglish: false, warn: cutOnCard }),
+          text: localized(MAX_TEXT, {
+            requireEnglish: false,
+            cutToFit: true,
+            warn: cutOnCard,
+          }),
           photo: photo({
             required: false,
             missing: "the card shows no photo",
@@ -348,7 +358,7 @@ function check(value, rule, at, ctx) {
         if (isBlank(text)) continue;
         if (typeof text !== "string") {
           fail(`(${lang}) is not text; enter it in the form`);
-        } else if (length(text) > rule.max) {
+        } else if (length(text) > rule.max && !rule.cutToFit) {
           fail(`(${lang}) ${tooLong(text)}`);
         } else {
           const problem = rule.warn?.(text.trim());

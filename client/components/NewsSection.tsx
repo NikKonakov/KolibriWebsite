@@ -2,7 +2,13 @@ import { ArrowRight, Facebook } from "lucide-react";
 import ExternalLink from "./ExternalLink";
 import Section from "./Section";
 import { useI18n } from "@/i18n/LanguageContext";
-import { isInLanguage, linkLabel, news, type NewsItem } from "@/content/news";
+import {
+  isInLanguage,
+  languageNote,
+  linkLabel,
+  news,
+  type NewsItem,
+} from "@/content/news";
 import { school } from "@/content/school";
 import { buttonClass } from "@/lib/button";
 import { GRIDS, gridClass } from "@/lib/grid";
@@ -26,10 +32,9 @@ export default function NewsSection() {
       timeZone: "UTC",
     },
   );
-  // Facebook posts are in Russian only; the English page says so once.
-  const languageNote = news.some((item) => !isInLanguage(item, lang))
-    ? t.news.otherLanguageNote
-    : undefined;
+  // Facebook posts are in Russian only, and an announcement may be too: the
+  // English page says so once, above the cards.
+  const note = languageNote(news, lang, t.news);
 
   const allNewsLink = (
     <ExternalLink
@@ -46,7 +51,7 @@ export default function NewsSection() {
       id="news"
       tone="cream"
       title={t.news.heading}
-      intro={languageNote}
+      intro={note}
       action={news.length > 0 ? allNewsLink : undefined}
     >
       {news.length > 0 ? (

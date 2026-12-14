@@ -162,7 +162,7 @@ describe("collapseBlankLines and shorten", () => {
     expect(shorten("коротко", 100)).toBe("коротко");
   });
 
-  it("never cuts an emoji in half", () => {
+  it("never cuts an emoji in half at any cut position (n = 85 to 99)", () => {
     // No space to cut at, so the cut falls at max - 1: from n = 92 to 98
     // inside the family emoji, three people joined by U+200D (8 code units).
     const family = "👨‍👩‍👧";

@@ -15,10 +15,30 @@ export interface NewsItem {
   text: Partial<Record<Lang, string>>;
   image?: string;
   link?: string;
+  /** True for an announcement from Pages CMS; Facebook posts don't have it. */
+  announcement?: boolean;
 }
 
 export const isInLanguage = (item: NewsItem, lang: Lang) =>
   Boolean(item.title?.[lang] || item.text[lang]);
+
+/**
+ * The note above the cards when some are shown in Russian on the English
+ * page. Facebook posts exist only in Russian, which the usual note says; an
+ * announcement left in Russian isn't from Facebook, so with one among them
+ * the note says only that some news is in Russian.
+ */
+export function languageNote(
+  cards: NewsItem[],
+  lang: Lang,
+  texts: { otherLanguageNote?: string; untranslatedNote?: string },
+): string | undefined {
+  const untranslated = cards.filter((item) => !isInLanguage(item, lang));
+  if (untranslated.length === 0) return undefined;
+  return untranslated.some((item) => item.announcement)
+    ? texts.untranslatedNote
+    : texts.otherLanguageNote;
+}
 
 /**
  * The label of a card's link: «Читать в Facebook» for a link to Facebook
@@ -68,6 +88,7 @@ export function announcementNews(item: AnnouncementContent): NewsItem {
   const photo = filled(item.photo);
   const link = filled(item.link);
   return {
+    announcement: true,
     date: item.date,
     title: texts(item.title),
     text: texts(item.text),

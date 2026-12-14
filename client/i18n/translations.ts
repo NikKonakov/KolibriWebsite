@@ -90,8 +90,10 @@ interface UiTexts {
     readMore: string;
     /** Label of a link to another site (an announcement's link). */
     moreLink: string;
-    /** Shown when some posts exist only in the other language. */
+    /** Shown when some Facebook posts exist only in the other language. */
     otherLanguageNote?: string;
+    /** Shown instead when an announcement is in the other language too. */
+    untranslatedNote?: string;
   };
   reviews: {
     heading: string;
@@ -268,6 +270,7 @@ const en: UiTexts = {
     readMore: "Read on Facebook",
     moreLink: "Read more",
     otherLanguageNote: "Posts from our Facebook page are in Russian.",
+    untranslatedNote: "Some news items are in Russian.",
   },
   reviews: {
     heading: "What parents say",

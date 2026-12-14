@@ -1,7 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
 import { dictionaries } from "@/i18n/translations";
 import type { AnnouncementContent } from "./editable";
-import { announcementNews, isInLanguage, linkLabel } from "./news";
+import {
+  announcementNews,
+  isInLanguage,
+  languageNote,
+  linkLabel,
+  type NewsItem,
+} from "./news";
 
 // A photo library with one photo, as the photo step leaves it.
 vi.mock("./photos", () => ({
@@ -67,6 +73,41 @@ describe("announcementNews", () => {
     );
     expect(withLink(" ")).not.toHaveProperty("link");
     expect(withLink(null)).not.toHaveProperty("link");
+  });
+});
+
+describe("languageNote", () => {
+  const post: NewsItem = {
+    date: "2026-09-01",
+    title: { ru: "Пижамный день" },
+    text: { ru: "Фото с праздника." },
+  };
+  const translated = announcementNews(announcement());
+  const russianOnly = announcementNews(
+    announcement((item) => (item.title.en = item.text.en = "")),
+  );
+  const { en, ru } = dictionaries;
+
+  it("names Facebook only when every card in Russian is a Facebook post", () => {
+    expect(languageNote([post, translated], "en", en.news)).toBe(
+      en.news.otherLanguageNote,
+    );
+  });
+
+  it("says only that some news is in Russian when an announcement is", () => {
+    expect(en.news.untranslatedNote).toBeTruthy();
+    expect(languageNote([russianOnly, translated], "en", en.news)).toBe(
+      en.news.untranslatedNote,
+    );
+    expect(languageNote([post, russianOnly], "en", en.news)).toBe(
+      en.news.untranslatedNote,
+    );
+  });
+
+  it("adds no note when every card is in the page's language", () => {
+    expect(languageNote([translated], "en", en.news)).toBeUndefined();
+    expect(languageNote([post, russianOnly], "ru", ru.news)).toBeUndefined();
+    expect(languageNote([], "en", en.news)).toBeUndefined();
   });
 });
 

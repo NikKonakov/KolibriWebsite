@@ -376,11 +376,17 @@ describe("validateContent", () => {
 
   it("only warns when the page still works", () => {
     const longText = Array.from({ length: 6 }, (_, i) => `Строка ${i + 1}`);
+    // Over the form's 180 characters: only a hand edit gets there, and the
+    // card cuts it like any text too long for it.
+    const overLimit = Array.from({ length: 40 }, () => "слово").join(" ");
     const { errors, warnings } = checkWith((f) => {
       f["gallery.json"].items.push({ ...f["gallery.json"].items[0] });
       f["announcements.json"].items = [
         announcement((item) => {
           item.text.ru = longText.join("\n");
+        }),
+        announcement((item) => {
+          item.text.ru = overLimit;
         }),
       ];
       f["hero.json"].subtitle = text("Школа", "School");
@@ -393,6 +399,9 @@ describe("validateContent", () => {
       "«Фотогалерея» (content/gallery.json): items has 3 photos to show, an odd number: on phones the last one sits alone in its row; add or remove a photo",
       expect.stringMatching(
         /^«Объявления» \(content\/announcements\.json\): items\[1\]\.text \(ru\) is longer than a news card shows .*, so the card ends at «.*Строка 5…»; shorten it$/s,
+      ),
+      expect.stringMatching(
+        /^«Объявления» \(content\/announcements\.json\): items\[2\]\.text \(ru\) is longer than a news card shows .*, so the card ends at «.*слово…»; shorten it$/,
       ),
     ]);
   });
