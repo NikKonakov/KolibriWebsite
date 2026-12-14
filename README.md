@@ -68,6 +68,10 @@ Test locally: `FB_PAGE_TOKEN=... pnpm news`, then `pnpm dev`.
 
 If the token stops working (its creator lost access to the Page or changed their password, or Meta reset it), the build still succeeds and News shows only the Facebook button. The build log then says "Facebook returned an error": repeat steps 2–5.
 
+## Problem reports
+
+The footer link "Сообщить об ошибке на сайте" / "Report a website problem" opens a new GitHub issue with the form in `.github/ISSUE_TEMPLATE/site-problem.yml`. Reporters need a free GitHub account. Issues are public, so the form asks people not to share phone numbers, addresses or children's names. Questions about classes go to the school's WhatsApp instead (`.github/ISSUE_TEMPLATE/config.yml`).
+
 ## Deployment
 
 **Vercel builds the site from GitHub with `pnpm build` and serves `dist/spa`.**
