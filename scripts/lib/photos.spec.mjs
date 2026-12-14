@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   isPhotoFile,
   isReadyToServe,
+  libraryPath,
   outputPaths,
   photoFileName,
 } from "./photos.mjs";
@@ -31,6 +32,16 @@ describe("photo file names", () => {
     expect(photoFileName("/photos/../.env")).toBeNull();
     expect(photoFileName("https://example.com/photos/a.jpg")).toBeNull();
     expect(photoFileName(42)).toBeNull();
+  });
+
+  it("tells a library photo the build can't use from a path outside the library", () => {
+    // Pages CMS can rename a photo to any name and move it into a folder.
+    expect(libraryPath("/photos/Ёлка 2026.webp")).toBe("Ёлка 2026.webp");
+    expect(photoFileName("/photos/Ёлка 2026.webp")).toBeNull();
+    expect(libraryPath("/photos/2026/concert.jpg")).toBe("2026/concert.jpg");
+    expect(photoFileName("/photos/2026/concert.jpg")).toBeNull();
+    expect(libraryPath("/gallery/concert.jpg")).toBeNull();
+    expect(libraryPath(null)).toBeNull();
   });
 
   it("names the processed files after the source", () => {

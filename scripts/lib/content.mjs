@@ -17,6 +17,7 @@ import {
   PHOTO_LIBRARY,
   baseName,
   isPhotoFile,
+  libraryPath,
   photoFileName,
 } from "./photos.mjs";
 
@@ -98,7 +99,8 @@ const httpsUrl = ({ required = true } = {}) => ({ type: "url", required });
 /**
  * A photo from content/photos/, written by Pages CMS as "/photos/<file>".
  * `missing` says what the page does without the file, when it can leave the
- * photo out: then a photo gone from the library is only a warning. Without
+ * photo out: then a photo the build has no web copy of (gone from the
+ * library, renamed or moved into a folder there) is only a warning. Without
  * it (the hero photo) the page would show a broken image: an error.
  */
 const photo = ({ required = true, missing } = {}) => ({
@@ -167,6 +169,39 @@ function cutOnCard(text) {
   return shown === collapseBlankLines(text)
     ? undefined
     : `is longer than a news card shows (5 lines of about 36 characters; a line break starts a new line), so the card ends at «${lastWords(shown)}»; shorten it`;
+}
+
+/** How the build wants photo names; the photo step skips any other. */
+const NAME_RULE = `Latin letters, digits, "-" or "_", with .jpg, .png or .webp`;
+
+/**
+ * Why the build has no web copy of `file`, a path in the photo library, and
+ * how to fix that; undefined when it has one. Pages CMS lets editors
+ * delete, rename and move library photos, and doesn't update the content
+ * that uses them.
+ * @param {string} file e.g. "concert.jpg" or "2026/concert.jpg"
+ * @param {Set<string>} photos names in content/photos/
+ */
+function photoTrouble(file, photos) {
+  if (file.includes("/")) {
+    return {
+      why: `which is in a folder of the «${PHOTO_LIBRARY}» library, and the build doesn't look inside folders`,
+      fix: "move it out of the folder, then choose it again",
+    };
+  }
+  if (!isPhotoFile(file)) {
+    return {
+      why: "a name the build can't use",
+      fix: `rename it in the «${PHOTO_LIBRARY}» library to ${NAME_RULE}, then choose it again`,
+    };
+  }
+  if (!photos.has(file)) {
+    return {
+      why: `which is not in the «${PHOTO_LIBRARY}» library (content/photos)`,
+      fix: "choose another photo or upload it again",
+    };
+  }
+  return undefined;
 }
 
 /** An announcement appears in English only with both its texts translated. */
@@ -365,16 +400,21 @@ function check(value, rule, at, ctx) {
         if (rule.required) fail("has no photo; choose one");
         return;
       }
-      const file = photoFileName(value);
-      if (!file) {
+      const file = libraryPath(value);
+      if (file === null) {
         fail(
           `is not a photo from the «${PHOTO_LIBRARY}» library; choose it again`,
         );
-      } else if (!ctx.photos.has(file)) {
-        const gone = `uses ${file}, which is not in the «${PHOTO_LIBRARY}» library (content/photos)`;
-        const fix = "choose another photo or upload it again";
-        if (rule.missing) warn(`${gone}, so ${rule.missing}; ${fix}`);
-        else fail(`${gone}; ${fix}`);
+        return;
+      }
+      const trouble = photoTrouble(file, ctx.photos);
+      if (!trouble) return;
+      if (rule.missing) {
+        warn(
+          `uses ${file}, ${trouble.why}, so ${rule.missing}; ${trouble.fix}`,
+        );
+      } else {
+        fail(`uses ${file}, ${trouble.why}; ${trouble.fix}`);
       }
       return;
     }
@@ -459,40 +499,52 @@ export function unknownKeys(value, rule, at = "") {
   );
 }
 
+const visible = (names) => names.filter((name) => !name.startsWith("."));
+
 /**
  * Files in content/ the site doesn't use: anything but the files in SCHEMA
- * and the two photo folders, and hand-made thumbnails (content/thumbs/)
- * whose photo is gone. No form creates them: they are left over from older
- * versions of the site or were added by hand.
- * @param {{ entries: string[], photos: string[], thumbs: string[] }} folders
- *   names in content/, content/photos/ and content/thumbs/
+ * and the two photo folders. No form creates them: they are left over from
+ * older versions of the site or were added by hand.
+ * @param {string[]} entries names in content/; a folder's may end in "/"
  * @returns {string[]} warnings
  */
-export function unusedFiles({ entries, photos, thumbs }) {
+export function unusedFiles(entries) {
   const used = new Set([...Object.keys(SCHEMA), "photos", "thumbs"]);
+  return visible(entries)
+    .filter((name) => !used.has(name.replace(/\/$/, "")))
+    .map((name) => `content/${name} is not used by the site; delete it`);
+}
+
+/**
+ * Hand-made squares (content/thumbs/) that belong to no photo in the
+ * library. Deleting, renaming or moving a photo in Pages CMS leaves its
+ * square behind, and editors can't remove it there: Pages CMS doesn't show
+ * content/thumbs/. It does no harm, as the photo step reads only the squares
+ * of the photos it finds, so it stays a warning for whoever looks after the
+ * repository.
+ * @param {{ photos: string[], thumbs: string[] }} folders names in
+ *   content/photos/ and content/thumbs/
+ * @returns {string[]} warnings
+ */
+export function unusedSquares({ photos, thumbs }) {
   const photoNames = new Set(photos.filter(isPhotoFile).map(baseName));
-  const visible = (names) => names.filter((name) => !name.startsWith("."));
-  return [
-    ...visible(entries)
-      .filter((name) => !used.has(name))
-      .map((name) => `content/${name} is not used by the site; delete it`),
-    ...visible(thumbs)
-      .filter(
-        (name) => !(name.endsWith(".webp") && photoNames.has(baseName(name))),
-      )
-      .map(
-        (name) =>
-          `content/thumbs/${name} belongs to no photo in content/photos, so the site doesn't use it; delete it`,
-      ),
-  ];
+  return visible(thumbs)
+    .filter(
+      (name) => !(name.endsWith(".webp") && photoNames.has(baseName(name))),
+    )
+    .map(
+      (name) =>
+        `content/thumbs/${name}: no photo in the «${PHOTO_LIBRARY}» library has this square, so the site doesn't use it; it does no harm, delete it on GitHub when convenient`,
+    );
 }
 
 /**
  * Checks the photo folder itself. A name the build can't use only means the
- * file is skipped: a warning (content that uses it fails on its own). Two
- * files that would produce the same web photo ("a.jpg" and "a.png") are an
- * error: one would replace the other on the page.
- * @param {string[]} files names in content/photos/
+ * file is skipped: a warning, as is a folder, which the build doesn't look
+ * into (content that uses such a photo gets its own message). Two files
+ * that would produce the same web photo ("a.jpg" and "a.png") are an error:
+ * one would replace the other on the page.
+ * @param {string[]} files names in content/photos/; a folder's ends in "/"
  * @returns {{ errors: string[], warnings: string[] }}
  */
 export function checkPhotoFolder(files) {
@@ -500,11 +552,16 @@ export function checkPhotoFolder(files) {
   const warnings = [];
   const seen = new Map();
   const where = (file) => `«${PHOTO_LIBRARY}» (content/photos/${file})`;
-  for (const file of files) {
-    if (file.startsWith(".")) continue;
+  for (const file of visible(files)) {
+    if (file.endsWith("/")) {
+      warnings.push(
+        `${where(file.slice(0, -1))}: the build doesn't look inside folders, so the site can't show the photos in this one; move them out of it, to the top level of the library`,
+      );
+      continue;
+    }
     if (!isPhotoFile(file)) {
       warnings.push(
-        `${where(file)}: the build skips this file because of its name; rename it to letters, digits, "-" or "_" with .jpg, .png or .webp`,
+        `${where(file)}: the build skips this file because of its name; rename it to ${NAME_RULE}`,
       );
       continue;
     }
@@ -523,7 +580,7 @@ export function checkPhotoFolder(files) {
  * Checks every content file.
  * @param {Record<string, unknown>} files parsed JSON by file name ("hero.json");
  *   a missing file is undefined, an unreadable one an Error
- * @param {string[]} photoFiles names in content/photos/
+ * @param {string[]} photoFiles names in content/photos/; a folder's ends in "/"
  * @returns {{ errors: string[], warnings: string[] }}
  */
 export function validateContent(files, photoFiles) {

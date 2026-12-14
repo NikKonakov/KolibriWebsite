@@ -154,7 +154,8 @@ async function main() {
     }
   }
 
-  // Delete processed files whose source photo was removed.
+  // A photo deleted, renamed or moved in Pages CMS must leave the site too,
+  // not stay online through the web copies of an earlier build.
   const expected = new Set(
     Object.values(manifest).flatMap((p) =>
       [p.src, p.thumb].map((u) => path.basename(u)),

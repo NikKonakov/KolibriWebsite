@@ -47,6 +47,20 @@ export function isPhotoFile(file) {
 }
 
 /**
+ * Reads a content path and returns where it points in the photo library,
+ * usable or not: "/photos/2026/Ёлка.jpg" → "2026/Ёлка.jpg". Null when the
+ * path is outside the library.
+ * @param {unknown} value
+ * @returns {string | null}
+ */
+export function libraryPath(value) {
+  if (typeof value !== "string" || !value.startsWith(PHOTO_URL + "/")) {
+    return null;
+  }
+  return value.slice(PHOTO_URL.length + 1);
+}
+
+/**
  * Reads a content path ("/photos/concert.jpg") and returns the file name
  * ("concert.jpg"), or null when the path is outside the photo folder or the
  * name isn't allowed.
@@ -54,11 +68,8 @@ export function isPhotoFile(file) {
  * @returns {string | null}
  */
 export function photoFileName(value) {
-  if (typeof value !== "string" || !value.startsWith(PHOTO_URL + "/")) {
-    return null;
-  }
-  const file = value.slice(PHOTO_URL.length + 1);
-  return isPhotoFile(file) ? file : null;
+  const file = libraryPath(value);
+  return file !== null && isPhotoFile(file) ? file : null;
 }
 
 /**

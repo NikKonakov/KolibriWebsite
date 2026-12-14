@@ -7,6 +7,7 @@ import {
   checkPhotoFolder,
   unknownKeys,
   unusedFiles,
+  unusedSquares,
   validateContent,
 } from "./content.mjs";
 import { ICONS } from "../../client/lib/icons.ts";
@@ -241,6 +242,19 @@ describe("validateContent", () => {
     ]);
   });
 
+  it("stops on a hero photo renamed or moved into a folder in the library, saying how to fix it", () => {
+    const heroWith = (photo) =>
+      checkWith((f) => {
+        f["hero.json"].photo = photo;
+      }).errors;
+    expect(heroWith("/photos/Ёлка 2026.webp")).toEqual([
+      `«Главный экран» (content/hero.json): photo uses Ёлка 2026.webp, a name the build can't use; rename it in the «Фото» library to Latin letters, digits, "-" or "_", with .jpg, .png or .webp, then choose it again`,
+    ]);
+    expect(heroWith("/photos/2026/stage.webp")).toEqual([
+      "«Главный экран» (content/hero.json): photo uses 2026/stage.webp, which is in a folder of the «Фото» library, and the build doesn't look inside folders; move it out of the folder, then choose it again",
+    ]);
+  });
+
   it("only warns about a gallery or news photo gone from the library: the page leaves it out", () => {
     const { errors, warnings } = checkWith((f) => {
       f["gallery.json"].items[1].photo = "/photos/gone.jpg";
@@ -264,6 +278,28 @@ describe("validateContent", () => {
     expect(allGone.warnings.at(-1)).toBe(
       "«Фотогалерея» (content/gallery.json): items has no photo left in the «Фото» library, so the page hides the gallery; upload the photos again",
     );
+  });
+
+  it("only warns about a gallery or news photo renamed or moved into a folder in the library", () => {
+    // Pages CMS saves any name and any folder of its library; the photo
+    // step skips them, so the page leaves the photo out.
+    const { errors, warnings } = checkWith((f) => {
+      f["gallery.json"].items.push(
+        { photo: "/photos/Ёлка 2026.webp", alt: text("Ёлка", "Tree") },
+        { photo: "/photos/2026/class.jpg", alt: text("Класс", "Class") },
+      );
+      f["announcements.json"].items = [
+        announcement((item) => {
+          item.photo = "/photos/2026/class.jpg";
+        }),
+      ];
+    });
+    expect(errors).toEqual([]);
+    expect(warnings).toEqual([
+      `«Фотогалерея» (content/gallery.json): items[3].photo uses Ёлка 2026.webp, a name the build can't use, so the page leaves this photo out; rename it in the «Фото» library to Latin letters, digits, "-" or "_", with .jpg, .png or .webp, then choose it again`,
+      "«Фотогалерея» (content/gallery.json): items[4].photo uses 2026/class.jpg, which is in a folder of the «Фото» library, and the build doesn't look inside folders, so the page leaves this photo out; move it out of the folder, then choose it again",
+      "«Объявления» (content/announcements.json): items[1].photo uses 2026/class.jpg, which is in a folder of the «Фото» library, and the build doesn't look inside folders, so the card shows no photo; move it out of the folder, then choose it again",
+    ]);
   });
 
   it("checks icons, badge colours, list sizes and dates", () => {
@@ -370,6 +406,7 @@ describe("checkPhotoFolder", () => {
         "A.png",
         "my photo.jpg",
         "b-thumb.webp",
+        "2026/",
         ".DS_Store",
       ]),
     ).toEqual({
@@ -377,51 +414,59 @@ describe("checkPhotoFolder", () => {
         "«Фото» (content/photos/A.png): same name as a.jpg apart from the extension or capitals, so one would replace the other; rename or delete one of them",
       ],
       warnings: [
-        '«Фото» (content/photos/my photo.jpg): the build skips this file because of its name; rename it to letters, digits, "-" or "_" with .jpg, .png or .webp',
-        '«Фото» (content/photos/b-thumb.webp): the build skips this file because of its name; rename it to letters, digits, "-" or "_" with .jpg, .png or .webp',
+        '«Фото» (content/photos/my photo.jpg): the build skips this file because of its name; rename it to Latin letters, digits, "-" or "_", with .jpg, .png or .webp',
+        '«Фото» (content/photos/b-thumb.webp): the build skips this file because of its name; rename it to Latin letters, digits, "-" or "_", with .jpg, .png or .webp',
+        "«Фото» (content/photos/2026): the build doesn't look inside folders, so the site can't show the photos in this one; move them out of it, to the top level of the library",
       ],
     });
   });
 });
 
 describe("unusedFiles", () => {
-  it("lists files no form edits and thumbnails without their photo", () => {
+  it("lists files in content/ that no form edits", () => {
     expect(
-      unusedFiles({
-        entries: [
-          ...Object.keys(SCHEMA),
-          "photos",
-          "thumbs",
-          "old-page.json",
-          ".DS_Store",
-        ],
-        photos: ["stage.webp", "class.jpg"],
+      unusedFiles([
+        ...Object.keys(SCHEMA),
+        "photos/",
+        "thumbs",
+        "old-page.json",
+        "drafts/",
+        ".DS_Store",
+      ]),
+    ).toEqual([
+      "content/old-page.json is not used by the site; delete it",
+      "content/drafts/ is not used by the site; delete it",
+    ]);
+  });
+});
+
+describe("unusedSquares", () => {
+  it("lists hand-made squares without their photo, such as one deleted in Pages CMS", () => {
+    expect(
+      unusedSquares({
+        photos: ["stage.webp", "class.jpg", "2026/"],
         thumbs: ["stage.webp", "class.webp", "old.webp", "class.png"],
       }),
     ).toEqual([
-      "content/old-page.json is not used by the site; delete it",
-      "content/thumbs/old.webp belongs to no photo in content/photos, so the site doesn't use it; delete it",
-      "content/thumbs/class.png belongs to no photo in content/photos, so the site doesn't use it; delete it",
+      "content/thumbs/old.webp: no photo in the «Фото» library has this square, so the site doesn't use it; it does no harm, delete it on GitHub when convenient",
+      "content/thumbs/class.png: no photo in the «Фото» library has this square, so the site doesn't use it; it does no harm, delete it on GitHub when convenient",
     ]);
   });
 });
 
 // The one test that reads content/: it checks only which files and fields
-// exist, never their values. No form can add a file or a field, so a valid
-// save can't break it; a file or field left over from an older version can.
+// exist, never their values. No form can add a file to content/ or a field,
+// so a valid save can't break it; a file or field left over from an older
+// version can. Squares in content/thumbs/ are left out: deleting, renaming
+// or moving a photo in Pages CMS leaves its square behind, which editors
+// can't delete (unusedSquares only warns about it).
 describe("content/", () => {
   const dir = path.join(ROOT, "content");
   const read = (name) =>
     JSON.parse(fs.readFileSync(path.join(dir, name), "utf8"));
 
   it("has no files the site doesn't use", () => {
-    expect(
-      unusedFiles({
-        entries: fs.readdirSync(dir),
-        photos: fs.readdirSync(path.join(dir, "photos")),
-        thumbs: fs.readdirSync(path.join(dir, "thumbs")),
-      }),
-    ).toEqual([]);
+    expect(unusedFiles(fs.readdirSync(dir))).toEqual([]);
   });
 
   it("has no fields the site doesn't use", () => {

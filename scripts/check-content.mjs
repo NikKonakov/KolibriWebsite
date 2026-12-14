@@ -6,15 +6,21 @@
  *   that isn't there) mean a broken or unsafe page: the build stops with a
  *   list of what to fix, and Vercel keeps the last good version online.
  * - Warnings (an odd number of photos, an announcement too long for its
- *   card, a gallery photo gone from the library, a file the site doesn't
- *   use) are only listed: the page still works, the build goes on.
+ *   card, a gallery photo deleted, renamed or moved in the library, a file
+ *   the site doesn't use) are only listed: the page still works, the build
+ *   goes on.
  *
  * Each message starts with the Pages CMS form to fix it in. Run it on its
  * own with `pnpm check-content`. The rules are in scripts/lib/content.mjs.
  */
 import fs from "node:fs/promises";
 import path from "node:path";
-import { SCHEMA, unusedFiles, validateContent } from "./lib/content.mjs";
+import {
+  SCHEMA,
+  unusedFiles,
+  unusedSquares,
+  validateContent,
+} from "./lib/content.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const CONTENT_DIR = path.join(ROOT, "content");
@@ -34,10 +40,19 @@ async function readJson(name) {
   }
 }
 
-/** Names in a folder of content/, or none when the folder doesn't exist. */
+/**
+ * Names in a folder of content/, or none when the folder doesn't exist. A
+ * folder's name ends in "/": Pages CMS can make folders in the photo
+ * library, and the build doesn't look inside them.
+ */
 async function list(folder) {
   try {
-    return await fs.readdir(path.join(CONTENT_DIR, folder));
+    const entries = await fs.readdir(path.join(CONTENT_DIR, folder), {
+      withFileTypes: true,
+    });
+    return entries.map((entry) =>
+      entry.isDirectory() ? `${entry.name}/` : entry.name,
+    );
   } catch (err) {
     if (err.code === "ENOENT") return [];
     throw err;
@@ -50,11 +65,8 @@ const photos = await list("photos");
 
 const { errors, warnings } = validateContent(files, photos);
 warnings.push(
-  ...unusedFiles({
-    entries: await list("."),
-    photos,
-    thumbs: await list("thumbs"),
-  }),
+  ...unusedFiles(await list(".")),
+  ...unusedSquares({ photos, thumbs: await list("thumbs") }),
 );
 
 if (warnings.length) {
