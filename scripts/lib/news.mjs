@@ -121,6 +121,24 @@ export function splitTitle(message) {
   };
 }
 
+/** Splits text into user-perceived characters (emoji included). */
+const CHARACTERS = new Intl.Segmenter("ru", { granularity: "grapheme" });
+
+/**
+ * The longest start of `text` that is at most `limit` code units long and
+ * ends between two whole characters. An emoji such as 👨‍👩‍👧 is 8 code units;
+ * slicing through it would leave a broken symbol (�) on the card.
+ */
+function wholeCharsPrefix(text, limit) {
+  let end = 0;
+  for (const { index, segment } of CHARACTERS.segment(text)) {
+    const next = index + segment.length;
+    if (next > limit) break;
+    end = next;
+  }
+  return text.slice(0, end);
+}
+
 /**
  * Shortens text longer than `max` at the last word boundary and adds "…";
  * the result is at most `max` characters and never ends mid-word, on a
@@ -131,7 +149,8 @@ export function shorten(text, max) {
   const cut = text.slice(0, max);
   const lastSpace = cut.search(/\s\S*$/);
   // A single word longer than `max` (a long link) can only be cut inside.
-  const head = lastSpace > 0 ? cut.slice(0, lastSpace) : cut.slice(0, max - 1);
+  const head =
+    lastSpace > 0 ? cut.slice(0, lastSpace) : wholeCharsPrefix(text, max - 1);
   return head.replace(/[\s,;:—–-]*(?:\s\p{L})?[\s,;:—–-]*$/u, "") + "…";
 }
 
