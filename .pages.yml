@@ -285,6 +285,23 @@ content:
             label: "Район (под ним сайт пишет адрес из «Контакты и ссылки»)"
             component: line40
 
+  - name: why-us
+    label: Почему выбирают нас
+    type: file
+    path: content/why-us.json
+    format: json
+    operations: { delete: false }
+    fields:
+      - name: items
+        label: Причины
+        description: "От 1 до 8 причин под главным экраном. Цвет значков чередуется сам: первый оранжевый, второй бирюзовый и так далее."
+        type: object
+        list: { min: 1, max: 8, collapsible: true }
+        fields:
+          - { name: icon, component: icon }
+          - { name: title, label: Заголовок, component: line40 }
+          - { name: text, label: Текст, component: para300 }
+
   - name: programs
     label: Направления и библиотека
     type: file

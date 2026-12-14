@@ -11,6 +11,7 @@
 import type { Lang } from "@/i18n/detect";
 import siteJson from "../../content/site.json";
 import heroJson from "../../content/hero.json";
+import whyUsJson from "../../content/why-us.json";
 import programsJson from "../../content/programs.json";
 import levelsJson from "../../content/levels.json";
 import reviewsJson from "../../content/reviews.json";
@@ -111,6 +112,7 @@ export interface AnnouncementContent {
 // SCHEMA and the forms in step.
 export const site = siteJson as unknown as SiteContent;
 export const hero = heroJson as unknown as HeroContent;
+export const whyUs = whyUsJson as unknown as { items: CardContent[] };
 export const programs = programsJson as unknown as {
   items: CardContent[];
   library: { title: Localized; text: Localized };

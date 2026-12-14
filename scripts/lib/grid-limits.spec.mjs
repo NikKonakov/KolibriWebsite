@@ -12,7 +12,9 @@ const limits = (file) => {
 // The forms and the content check allow only list sizes the page lays out
 // without a card alone in the last row (client/lib/grid.spec.ts checks
 // every count in GRIDS[...].cards). Reviews need no such limit: an odd last
-// review spans both columns (ReviewsSection.tsx).
+// review spans both columns (ReviewsSection.tsx). Nor do the Why us
+// reasons: without a card background, a short last row doesn't stand out
+// (WhyUs.tsx).
 describe("list limits fit the grids", () => {
   it("programs: the programs plus the library card", () => {
     const { min, max } = limits("programs.json");

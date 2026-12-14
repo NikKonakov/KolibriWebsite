@@ -65,6 +65,15 @@ function validContent() {
         area: text("Calgary SE", "Calgary SE"),
       },
     },
+    "why-us.json": {
+      items: [
+        {
+          icon: "heart",
+          title: text("Как дома", "Like home"),
+          text: text("Тёплая атмосфера", "A warm atmosphere"),
+        },
+      ],
+    },
     "programs.json": {
       items: [
         {
@@ -279,6 +288,40 @@ describe("validateContent", () => {
       "«Фотогалерея» (content/gallery.json): items has 1 entry, fewer than 2; add 1",
       "«Объявления» (content/announcements.json): items[1].date is not a date; pick one in the form (e.g. 2026-09-06)",
     ]);
+  });
+
+  it("takes 1 to 8 Why us reasons, each with an icon and both languages", () => {
+    const form = "«Почему выбирают нас» (content/why-us.json)";
+    const reasons = (count) =>
+      Array.from({ length: count }, () => ({
+        icon: "star",
+        title: text("Таланты", "Talents"),
+        text: text("Концерты", "Concerts"),
+      }));
+    expect(
+      checkWith((f) => {
+        f["why-us.json"].items = reasons(8);
+      }),
+    ).toEqual({ errors: [], warnings: [] });
+    expect(
+      checkWith((f) => {
+        f["why-us.json"].items = [];
+      }).errors,
+    ).toEqual([`${form}: items has 0 entries, fewer than 1; add 1`]);
+    const { errors, warnings } = checkWith((f) => {
+      const items = reasons(9);
+      items[0].icon = "rocket";
+      items[1].text.en = " ";
+      items[2].title.ru = "Т".repeat(41);
+      f["why-us.json"].items = items;
+    });
+    expect(errors).toEqual([
+      `${form}: items has 9 entries, more than 8; delete 1`,
+      `${form}: items[1].icon must be one of: ${ICON_NAMES.join(", ")}; choose one in the form`,
+      `${form}: items[2].text has no English text; add the translation`,
+      `${form}: items[3].title (ru) has 41 characters; shorten it to 40`,
+    ]);
+    expect(warnings).toEqual([]);
   });
 
   it("reports a missing, broken or misshapen file", () => {

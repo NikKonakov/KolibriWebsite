@@ -198,6 +198,10 @@ describe(".pages.yml forms", () => {
     expect(Object.keys(FORMS).sort()).toEqual(Object.keys(SCHEMA).sort());
   });
 
+  it("are listed in the order of the page, as FORMS lists them", () => {
+    expect(files.map(({ file }) => file)).toEqual(Object.keys(FORMS));
+  });
+
   it("have the fields and rules of SCHEMA", () => {
     const found = files.flatMap(({ entry, file }) =>
       fieldDifferences(entry.fields, SCHEMA[file].fields, file),

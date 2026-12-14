@@ -42,11 +42,13 @@ export const ICON_NAMES = [
 export const TONES = ["orange", "teal"];
 
 /**
- * The Pages CMS form that edits each file (its label in .pages.yml). Every
- * message starts with it, so whoever reads the build log knows where to fix.
+ * The Pages CMS form that edits each file (its label in .pages.yml), in the
+ * order of the page, as the forms are listed. Every message starts with it,
+ * so whoever reads the build log knows where to fix.
  */
 export const FORMS = {
   "hero.json": "Главный экран",
+  "why-us.json": "Почему выбирают нас",
   "programs.json": "Направления и библиотека",
   "levels.json": "Уровни классов",
   "gallery.json": "Фотогалерея",
@@ -208,6 +210,7 @@ export const SCHEMA = {
       area: localized(40),
     }),
   }),
+  "why-us.json": object({ items: list(card(40, 300), 1, 8) }),
   "programs.json": object({
     // At most 5: with the library card, 7 cards can't fill rows of 2 or 3.
     items: list(card(60, 300), 1, 5),
