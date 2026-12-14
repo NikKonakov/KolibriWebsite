@@ -26,8 +26,20 @@ function resolve(field) {
   return { ...component, ...field };
 }
 
-/** The only https check a form can do; the build also parses the link. */
-const HTTPS_OR_EMPTY = "^(https://.*)?$";
+/**
+ * Pages CMS takes a text of only spaces as filled in, the build doesn't
+ * (isBlank in content.mjs), so every required text needs a character other
+ * than a space. Anchored at both ends, as the Pages CMS docs ask.
+ */
+const FILLED = "^\\s*\\S[\\s\\S]*$";
+
+/**
+ * A link the build can open: https://, a host, then no space (spaces around
+ * it are fine, the site trims them). It may be empty, so an optional link
+ * can be cleared. The build still parses every link, so a rare address only
+ * the parser refuses (such as "https://site:abc") still stops the build.
+ */
+const LINK = "^(\\s*https://[^\\s/?#]+([/?#]\\S*)?\\s*)?$";
 
 /** Bytes in a Pages CMS size such as "20MB" (units are powers of 1024). */
 function bytes(size) {
@@ -38,6 +50,16 @@ function bytes(size) {
 }
 
 const isText = (field) => field.type === "string" || field.type === "text";
+
+/** What is wrong with a field's pattern: not `regex`, or without a message. */
+function patternProblem(field, regex) {
+  if (field.pattern?.regex !== regex) {
+    return `pattern ${field.pattern?.regex}, expected ${regex}`;
+  }
+  // Without one, Pages CMS says "has an invalid format", in English.
+  if (!field.pattern.message) return "pattern needs a message for editors";
+  return undefined;
+}
 
 /**
  * Compares one form field with its rule in SCHEMA and returns every
@@ -54,9 +76,8 @@ function differences(rawField, rule, at) {
     }
   };
   const expectPattern = (regex) => {
-    if (field.pattern?.regex !== regex) {
-      differ(`pattern ${field.pattern?.regex}, expected ${regex}`);
-    }
+    const problem = patternProblem(field, regex);
+    if (problem) differ(problem);
   };
 
   switch (rule.type) {
@@ -79,12 +100,15 @@ function differences(rawField, rule, at) {
         if ((sub.required === true) !== want) {
           differ(`${sub.name} must ${want ? "" : "not "}be required`);
         }
+        const problem = want && patternProblem(sub, FILLED);
+        if (problem) differ(`${sub.name} ${problem}`);
       }
       break;
     }
     case "plain":
       if (!isText(field)) differ(`type ${field.type}, expected string`);
       expectRequired(rule.required);
+      if (rule.required) expectPattern(FILLED);
       if (field.options?.maxlength !== rule.max) {
         differ(
           `maxlength ${field.options?.maxlength}, SCHEMA allows ${rule.max}`,
@@ -102,7 +126,7 @@ function differences(rawField, rule, at) {
       if (field.type !== "string")
         differ(`type ${field.type}, expected string`);
       expectRequired(rule.required);
-      expectPattern(HTTPS_OR_EMPTY);
+      expectPattern(LINK);
       break;
     case "photo":
       if (field.type !== "image") differ(`type ${field.type}, expected image`);
@@ -257,8 +281,45 @@ describe("the form comparison", () => {
       "hero.json title: must be required",
       "hero.json title: ru maxlength 120, SCHEMA allows 100",
       "hero.json title: ru must be required",
+      `hero.json title: ru pattern undefined, expected ${FILLED}`,
       "hero.json title: en must be required",
+      `hero.json title: en pattern undefined, expected ${FILLED}`,
     ]);
+  });
+
+  it("finds a required text or a link without its pattern, or a pattern without a message", () => {
+    const rules = SCHEMA["site.json"].fields;
+    const city = { name: "city", type: "string", required: true };
+    expect(
+      differences(
+        { ...city, options: { maxlength: 60 } },
+        rules.address.fields.city,
+        "city",
+      ),
+    ).toEqual([`city: pattern undefined, expected ${FILLED}`]);
+    expect(
+      differences(
+        {
+          ...city,
+          options: { maxlength: 60 },
+          pattern: { regex: FILLED },
+        },
+        rules.address.fields.city,
+        "city",
+      ),
+    ).toEqual(["city: pattern needs a message for editors"]);
+    expect(
+      differences(
+        {
+          name: "google",
+          type: "string",
+          required: true,
+          pattern: { regex: "^(https://.*)?$", message: "https://" },
+        },
+        rules.links.fields.google,
+        "links.google",
+      ),
+    ).toEqual([`links.google: pattern ^(https://.*)?$, expected ${LINK}`]);
   });
 
   it("finds missing fields, extra fields and other choices", () => {
@@ -282,5 +343,39 @@ describe("the form comparison", () => {
       `levels.json.tone: options orange,pink, SCHEMA allows ${[...TONES].sort()}`,
       "levels.json.note: not in SCHEMA",
     ]);
+  });
+});
+
+describe("the form patterns", () => {
+  it("refuse a text of only spaces, as the build does", () => {
+    const filled = new RegExp(FILLED);
+    for (const text of ["Текст", "  a  ", "строка\nстрока", "🎄"]) {
+      expect(filled.test(text), text).toBe(true);
+    }
+    for (const text of ["", "   ", "\n", " \t\n ", "\u00a0"]) {
+      expect(filled.test(text), JSON.stringify(text)).toBe(false);
+    }
+  });
+
+  it("take a full https link and refuse what the build can't open", () => {
+    const link = new RegExp(LINK);
+    for (const url of [
+      "https://www.facebook.com/kolibri",
+      "https://maps.app.goo.gl/abc?g=1#top",
+      " https://www.libib.com/u/kolibri ",
+      "",
+    ]) {
+      expect(link.test(url), url).toBe(true);
+    }
+    for (const url of [
+      "https://",
+      "https://exa mple.com",
+      "https://www.facebook.com/kolibri school",
+      "http://www.facebook.com/kolibri",
+      "www.facebook.com/kolibri",
+      "   ",
+    ]) {
+      expect(link.test(url), url).toBe(false);
+    }
   });
 });

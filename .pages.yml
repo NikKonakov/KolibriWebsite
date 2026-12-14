@@ -5,9 +5,12 @@
 # Pages CMS refuses to save what breaks these rules, but editors never see
 # the build. So the forms must allow only what the build's content check
 # (SCHEMA in scripts/lib/content.mjs) accepts: the same fields, lengths,
-# required fields, list sizes and choices. scripts/lib/pages-config.spec.mjs
-# compares the two. The few rules only the build checks are explained in
-# the field descriptions.
+# required fields, list sizes and choices, and patterns where Pages CMS
+# alone would let a mistake through (it takes a text of only spaces as
+# filled in, and any text after https:// as a link).
+# scripts/lib/pages-config.spec.mjs compares the two. What only the build
+# can see, such as a photo deleted from the library, and what it only warns
+# about are explained in the field descriptions.
 
 media:
   - name: photos
@@ -54,6 +57,11 @@ components:
           type: string,
           required: true,
           options: { maxlength: 40 },
+          pattern:
+            {
+              regex: "^\\s*\\S[\\s\\S]*$",
+              message: "Напишите текст: одни пробелы не подходят",
+            },
         }
       - {
           name: en,
@@ -61,6 +69,11 @@ components:
           type: string,
           required: true,
           options: { maxlength: 40 },
+          pattern:
+            {
+              regex: "^\\s*\\S[\\s\\S]*$",
+              message: "Напишите текст: одни пробелы не подходят",
+            },
         }
   line60:
     type: object
@@ -72,6 +85,11 @@ components:
           type: string,
           required: true,
           options: { maxlength: 60 },
+          pattern:
+            {
+              regex: "^\\s*\\S[\\s\\S]*$",
+              message: "Напишите текст: одни пробелы не подходят",
+            },
         }
       - {
           name: en,
@@ -79,6 +97,11 @@ components:
           type: string,
           required: true,
           options: { maxlength: 60 },
+          pattern:
+            {
+              regex: "^\\s*\\S[\\s\\S]*$",
+              message: "Напишите текст: одни пробелы не подходят",
+            },
         }
   line100:
     type: object
@@ -90,6 +113,11 @@ components:
           type: string,
           required: true,
           options: { maxlength: 100 },
+          pattern:
+            {
+              regex: "^\\s*\\S[\\s\\S]*$",
+              message: "Напишите текст: одни пробелы не подходят",
+            },
         }
       - {
           name: en,
@@ -97,6 +125,11 @@ components:
           type: string,
           required: true,
           options: { maxlength: 100 },
+          pattern:
+            {
+              regex: "^\\s*\\S[\\s\\S]*$",
+              message: "Напишите текст: одни пробелы не подходят",
+            },
         }
   line150:
     type: object
@@ -108,6 +141,11 @@ components:
           type: string,
           required: true,
           options: { maxlength: 150 },
+          pattern:
+            {
+              regex: "^\\s*\\S[\\s\\S]*$",
+              message: "Напишите текст: одни пробелы не подходят",
+            },
         }
       - {
           name: en,
@@ -115,6 +153,11 @@ components:
           type: string,
           required: true,
           options: { maxlength: 150 },
+          pattern:
+            {
+              regex: "^\\s*\\S[\\s\\S]*$",
+              message: "Напишите текст: одни пробелы не подходят",
+            },
         }
   badge:
     type: object
@@ -126,6 +169,11 @@ components:
           type: string,
           required: true,
           options: { maxlength: 4 },
+          pattern:
+            {
+              regex: "^\\s*\\S[\\s\\S]*$",
+              message: "Напишите текст: одни пробелы не подходят",
+            },
         }
       - {
           name: en,
@@ -133,6 +181,11 @@ components:
           type: string,
           required: true,
           options: { maxlength: 4 },
+          pattern:
+            {
+              regex: "^\\s*\\S[\\s\\S]*$",
+              message: "Напишите текст: одни пробелы не подходят",
+            },
         }
   para300:
     type: object
@@ -144,6 +197,11 @@ components:
           type: text,
           required: true,
           options: { maxlength: 300 },
+          pattern:
+            {
+              regex: "^\\s*\\S[\\s\\S]*$",
+              message: "Напишите текст: одни пробелы не подходят",
+            },
         }
       - {
           name: en,
@@ -151,6 +209,11 @@ components:
           type: text,
           required: true,
           options: { maxlength: 300 },
+          pattern:
+            {
+              regex: "^\\s*\\S[\\s\\S]*$",
+              message: "Напишите текст: одни пробелы не подходят",
+            },
         }
   para600:
     type: object
@@ -162,6 +225,11 @@ components:
           type: text,
           required: true,
           options: { maxlength: 600 },
+          pattern:
+            {
+              regex: "^\\s*\\S[\\s\\S]*$",
+              message: "Напишите текст: одни пробелы не подходят",
+            },
         }
       - {
           name: en,
@@ -169,6 +237,11 @@ components:
           type: text,
           required: true,
           options: { maxlength: 600 },
+          pattern:
+            {
+              regex: "^\\s*\\S[\\s\\S]*$",
+              message: "Напишите текст: одни пробелы не подходят",
+            },
         }
   news100:
     type: object
@@ -180,6 +253,11 @@ components:
           type: string,
           required: true,
           options: { maxlength: 100 },
+          pattern:
+            {
+              regex: "^\\s*\\S[\\s\\S]*$",
+              message: "Напишите текст: одни пробелы не подходят",
+            },
         }
       - {
           name: en,
@@ -198,6 +276,11 @@ components:
           type: text,
           required: true,
           options: { maxlength: 180 },
+          pattern:
+            {
+              regex: "^\\s*\\S[\\s\\S]*$",
+              message: "Напишите текст: одни пробелы не подходят",
+            },
         }
       - {
           name: en,
@@ -235,8 +318,8 @@ components:
   link:
     type: string
     pattern:
-      regex: "^(https://.*)?$"
-      message: "Ссылка должна начинаться с https://"
+      regex: "^(\\s*https://[^\\s/?#]+([/?#]\\S*)?\\s*)?$"
+      message: "Вставьте полную ссылку из адресной строки браузера: она начинается с https:// и не содержит пробелов"
 
 content:
   - name: hero
@@ -463,6 +546,11 @@ content:
               type: string,
               required: true,
               options: { maxlength: 80 },
+              pattern:
+                {
+                  regex: "^\\s*\\S[\\s\\S]*$",
+                  message: "Напишите текст: одни пробелы не подходят",
+                },
             }
           - {
               name: unit,
@@ -476,6 +564,11 @@ content:
               type: string,
               required: true,
               options: { maxlength: 60 },
+              pattern:
+                {
+                  regex: "^\\s*\\S[\\s\\S]*$",
+                  message: "Напишите текст: одни пробелы не подходят",
+                },
             }
           - {
               name: region,
@@ -483,6 +576,11 @@ content:
               type: string,
               required: true,
               options: { maxlength: 30 },
+              pattern:
+                {
+                  regex: "^\\s*\\S[\\s\\S]*$",
+                  message: "Напишите текст: одни пробелы не подходят",
+                },
             }
           - {
               name: postalCode,
@@ -490,6 +588,11 @@ content:
               type: string,
               required: true,
               options: { maxlength: 12 },
+              pattern:
+                {
+                  regex: "^\\s*\\S[\\s\\S]*$",
+                  message: "Напишите текст: одни пробелы не подходят",
+                },
             }
       - name: links
         label: Ссылки
