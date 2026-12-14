@@ -16,7 +16,7 @@ export default function ReviewsSection() {
     >
       <ul className="grid gap-4 md:grid-cols-2">
         {t.reviews.items.map((item) => (
-          <li key={item.name} className="flex">
+          <li key={item.name} className="flex md:last:odd:col-span-2">
             <figure className="flex w-full flex-col gap-3 rounded-[20px] bg-white p-6">
               <span
                 aria-hidden="true"
