@@ -47,8 +47,9 @@ export function siteFacts(content: SiteContent) {
 export const school = {
   ...siteFacts(site),
   /**
-   * A GitHub issue form: the site has no server to take reports. It needs a
-   * GitHub account, and issues are public, so it asks for no personal details.
+   * "Report a website problem" in the footer: opens a new GitHub issue in the
+   * site's repository with the form in .github/ISSUE_TEMPLATE/site-problem.yml.
+   * It needs a free GitHub account, and issues are public.
    */
   reportProblem:
     "https://github.com/NikKonakov/KolibriWebsite/issues/new?template=site-problem.yml",

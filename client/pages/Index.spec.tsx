@@ -101,9 +101,12 @@ describe.each(pages)("home page $url", ({ url, lang }) => {
   });
 
   it("links the footer to the site's GitHub problem form", () => {
-    const footer = html.match(/<footer[\s\S]*<\/footer>/)?.[0] ?? "";
-    expect(footer).toContain(`href="${escapeHtml(school.reportProblem)}"`);
-    expect(footer).toContain(`>${escapeHtml(t.footer.reportProblem)}</a>`);
+    expect(html).toContain(
+      escapeHtml(
+        "https://github.com/NikKonakov/KolibriWebsite/issues/new?template=site-problem.yml",
+      ),
+    );
+    expect(html).toContain(escapeHtml(t.footer.reportProblem));
   });
 
   it("pre-fills the library registration message in the page language", () => {

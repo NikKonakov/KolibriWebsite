@@ -8,6 +8,11 @@ const YEAR = __BUILD_YEAR__;
 const linkClass =
   "font-semibold text-kolibri-gold no-underline hover:underline";
 
+/**
+ * Slim dark footer: copyright, links to the school's social pages
+ * (Instagram appears once a real account is set in content/site.json) and a
+ * "Report a website problem" link that opens a GitHub issue for the developer.
+ */
 export default function Footer() {
   const { t } = useI18n();
 

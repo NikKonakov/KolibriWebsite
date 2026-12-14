@@ -6,9 +6,8 @@ As of 2026-12-14
 2. [Where things live](#where-things-live): texts, facts and photos
 3. [Editing in Pages CMS](#editing-in-pages-cms): the school's forms, photos and the content check
 4. [Facebook news](#facebook-news): token setup and daily refresh
-5. [Problem reports](#problem-reports): the footer link to a GitHub issue form
-6. [Deployment](#deployment): how Vercel builds the site
-7. [Security](#security): the rules in short
+5. [Deployment](#deployment): how Vercel builds the site
+6. [Security](#security): the rules in short
 
 Related: [AGENTS.md](AGENTS.md), the rules for changing the code.
 
@@ -110,11 +109,7 @@ If the token stops working (its creator lost access to the Page or changed their
 
 ## Problem reports
 
-**The footer link «Сообщить об ошибке на сайте» / "Report a website problem" opens a new issue in this GitHub repository, with the form in `.github/ISSUE_TEMPLATE/site-problem.yml`.**
-
-- Reporters need a free GitHub account. Issues are public, so the form asks for no phone numbers, addresses or children's names.
-- The link works only while the repository is public and has issues turned on.
-- GitHub's own "New issue" page also points questions about classes to the school's WhatsApp. That link is typed by hand in `.github/ISSUE_TEMPLATE/config.yml`: change it together with the number in `content/site.json` («Контакты и ссылки» in Pages CMS).
+The footer link "Сообщить об ошибке на сайте" / "Report a website problem" opens a new GitHub issue with the form in `.github/ISSUE_TEMPLATE/site-problem.yml`. Reporters need a free GitHub account. Issues are public, so the form asks people not to share phone numbers, addresses or children's names. Questions about classes go to the school's WhatsApp instead (`.github/ISSUE_TEMPLATE/config.yml`).
 
 ## Deployment
 

@@ -191,6 +191,14 @@ describe("collapseBlankLines and shorten", () => {
     expect(shorten("Сказки и песни", 10)).toBe("Сказки…");
     expect(shorten("Раз, два, и три", 12)).toBe("Раз, два…");
   });
+
+  it("never cuts an emoji in half inside a long word", () => {
+    // 👨‍👩‍👧 is 8 code units: a plain slice would leave a broken symbol.
+    const word = "ааа👨‍👩‍👧👨‍👩‍👧👨‍👩‍👧";
+    expect(shorten(word, 12)).toBe("ааа👨‍👩‍👧…");
+    expect(shorten(word, 10)).toBe("ааа…");
+    expect(shorten(word, 10)).not.toContain("\uFFFD");
+  });
 });
 
 describe("excerpt", () => {
