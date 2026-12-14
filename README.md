@@ -52,7 +52,7 @@ To check a production build: `pnpm build`, then `npx vite preview`. It sends the
 - Every card gets a title: the post's first line, or its first sentence. A
   sentence too long for a title stops at a comma and goes on in the text
   after "…".
-- One-line posts under 80 characters, usually reel captions, are skipped.
+- A one-line post becomes a card with only a title.
 - A GitHub Action rebuilds the site every morning, so new posts appear within a day.
 
 One-time setup (about 30 minutes, by someone who manages the Page):

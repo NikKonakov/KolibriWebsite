@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import Header from "@/components/Header";
 import Hero from "@/components/Hero";
+import WhyUs from "@/components/WhyUs";
 import Directions from "@/components/Directions";
 import Levels from "@/components/Levels";
 import GallerySection from "@/components/GallerySection";
@@ -35,6 +36,7 @@ export default function Index({ lang }: { lang: Lang }) {
       <Header />
       <main id="main">
         <Hero />
+        <WhyUs />
         <Directions />
         <Levels />
         <GallerySection />

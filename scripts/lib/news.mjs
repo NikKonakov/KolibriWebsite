@@ -12,9 +12,6 @@ const LINE_CHARS = 36;
 /** Longest first line that still reads as a headline. */
 const MAX_TITLE = 100;
 
-/** A one-line post shorter than this is usually a reel caption: no card. */
-const MIN_ONE_LINE = 80;
-
 /**
  * End of a sentence: . ! ? or …, with any closing quotes, brackets or emoji
  * (also emoji after a space, as in «…в «Колибри»! ❤️»), then a space and a
@@ -198,8 +195,8 @@ export function imageFileName(id) {
 
 /**
  * Turns one Graph API post into a news item for client/content/news.ts.
- * Returns null for posts that can't become a card: no valid date, no text
- * (a photo-only post) or a single line under 80 characters (a reel caption).
+ * Returns null for posts that can't become a card: no valid date or no text
+ * (a photo-only post). A one-line post becomes a card with only a title.
  * @param {{ message?: unknown, created_time?: unknown, permalink_url?: unknown }} post
  * @param {string} [image] public path of the downloaded photo
  */
@@ -210,7 +207,7 @@ export function toNewsItem(post, image) {
   if (!date) return null;
 
   const message = tidyPunctuation(collapseBlankLines(post.message));
-  if (!message.includes("\n") && message.length < MIN_ONE_LINE) return null;
+  if (!message) return null;
 
   const { title, text } = splitTitle(message);
   const link = safeHttpsUrl(post.permalink_url);

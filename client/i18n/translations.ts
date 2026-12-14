@@ -25,6 +25,8 @@ export interface Review {
   review: string;
 }
 
+export type FeatureId =
+  "teachers" | "individual" | "creative" | "talents" | "atmosphere";
 export type DirectionId =
   "language" | "theatre" | "discovery" | "books" | "teens";
 export type LevelId = "first" | "speak" | "masters" | "rfl";
@@ -61,6 +63,7 @@ export interface Dictionary {
     /** The fourth fact's label is the street address from content/school.ts. */
     facts: { schedule: Fact; ages: Fact; levels: Fact; area: string };
   };
+  whyUs: { heading: string; intro: string; items: Record<FeatureId, Card> };
   directions: {
     heading: string;
     items: Record<DirectionId, Card>;
@@ -147,6 +150,33 @@ const ru: Dictionary = {
       ages: { value: "4,5–18 лет", label: "Дети; РКИ — для любого возраста" },
       levels: { value: "4 уровня", label: "От «Первых шагов» до РКИ" },
       area: "Calgary SE",
+    },
+  },
+  whyUs: {
+    heading: "Почему родители выбирают «Колибри»",
+    intro:
+      "Русский язык здесь — не скучная обязанность, а часть живой и дружной жизни.",
+    items: {
+      teachers: {
+        title: "Опытные преподаватели",
+        text: "Профессионалы с многолетним опытом, влюблённые в русский язык и культуру.",
+      },
+      individual: {
+        title: "Индивидуальный подход",
+        text: "Учитываем уровень, возраст и интересы каждого ребёнка.",
+      },
+      creative: {
+        title: "Креативные методики",
+        text: "Игры, проекты, театр и кино — учимся через творчество и живое общение.",
+      },
+      talents: {
+        title: "Развитие талантов",
+        text: "Концерты, выступления и проекты помогают детям раскрыться.",
+      },
+      atmosphere: {
+        title: "Дружелюбная атмосфера",
+        text: "Семейная обстановка: каждый ребёнок — часть большой команды.",
+      },
     },
   },
   directions: {
@@ -239,6 +269,11 @@ const ru: Dictionary = {
           "Спасибо за вклад поддержания русской речи и закрепления в наших детях традиций славянских стран. Мой сын всегда с радостью посещает субботние занятия.",
       },
       {
+        name: "Алла Колядова",
+        review:
+          "Спасибо, Светлана, что благодаря Вашей активности, у нас появился еще один приятный бонус! Тем более, связанный с книгами! Не сомневаемся, что Вам удастся, как обычно, пополнить библиотеку интересными экземплярами!",
+      },
+      {
         name: "Jyldyz Oskoeva",
         review: "Дети ходят с удовольствием! Отличная школа!",
       },
@@ -302,6 +337,33 @@ const en: Dictionary = {
       ages: { value: "Ages 4.5–18", label: "Children; adults welcome in RFL" },
       levels: { value: "4 levels", label: "From “First steps” to RFL" },
       area: "Calgary SE",
+    },
+  },
+  whyUs: {
+    heading: "Why parents choose Kolibri",
+    intro:
+      "Here Russian isn't a chore: it's part of a lively, friendly community.",
+    items: {
+      teachers: {
+        title: "Experienced teachers",
+        text: "Professionals with many years of experience who love the Russian language and culture.",
+      },
+      individual: {
+        title: "Individual approach",
+        text: "We take each child's level, age and interests into account.",
+      },
+      creative: {
+        title: "Creative methods",
+        text: "Games, projects, theatre and film: learning through creativity and real conversation.",
+      },
+      talents: {
+        title: "Growing talents",
+        text: "Concerts, performances and projects help children open up.",
+      },
+      atmosphere: {
+        title: "Friendly atmosphere",
+        text: "A family feel: every child is part of a big team.",
+      },
     },
   },
   directions: {
@@ -394,6 +456,11 @@ const en: Dictionary = {
         name: "Tatiana Belogubets",
         review:
           "Thank you for helping keep Russian alive in our children and for passing on the traditions of Slavic countries. My son always looks forward to the Saturday classes.",
+      },
+      {
+        name: "Alla Kolyadova",
+        review:
+          "Thank you, Svetlana! Thanks to your energy we have one more lovely bonus, and it's about books! We have no doubt you'll fill the library with great titles, as always!",
       },
       {
         name: "Jyldyz Oskoeva",

@@ -252,14 +252,11 @@ describe("toNewsItem", () => {
     expect(toNewsItem({ ...post, created_time: undefined })).toBeNull();
   });
 
-  it("keeps a single line of 80 characters or more as a title", () => {
-    const line =
-      "Приглашаем всех на праздничный концерт школы в субботу, 13 декабря, в 14:00.";
-    const longer = line + " Ждём!";
-    expect(line.length).toBeLessThan(80);
-    expect(toNewsItem({ ...post, message: line })).toBeNull();
-    expect(toNewsItem({ ...post, message: longer })).toMatchObject({
-      title: { ru: longer },
+  it("keeps a one-line post as a card with only a title", () => {
+    expect(
+      toNewsItem({ ...post, message: "День пижамы в Школе!!!" }),
+    ).toMatchObject({
+      title: { ru: "День пижамы в Школе!" },
       text: { ru: "" },
     });
   });
@@ -267,9 +264,15 @@ describe("toNewsItem", () => {
   describe("the posts on the live site", () => {
     const items = LIVE_POSTS.map((p) => toNewsItem(p));
 
-    it("skips the one-line reel captions (posts 1 and 2)", () => {
-      expect(items[0]).toBeNull();
-      expect(items[1]).toBeNull();
+    it("keeps the one-line posts 1 and 2 as title-only cards", () => {
+      expect(items[0]).toMatchObject({
+        title: { ru: "Встреча с поэзией -29 ноября!" },
+        text: { ru: "" },
+      });
+      expect(items[1]).toMatchObject({
+        title: { ru: "29 Ноября Вас ждёт необыкновенная поэтическая встреча!" },
+        text: { ru: "" },
+      });
     });
 
     it("titles post 3 with its first sentence, cut at a comma", () => {
