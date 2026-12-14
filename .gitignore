@@ -34,3 +34,7 @@ dist-ssr
 # Generated at build time from the Facebook Page
 client/content/news.generated.json
 public/news/fb/
+
+# Photos prepared by scripts/process-photos.mjs at build time
+public/photos/
+client/content/photos.generated.json

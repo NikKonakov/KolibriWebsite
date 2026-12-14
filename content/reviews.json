@@ -1,0 +1,54 @@
+{
+  "items": [
+    {
+      "name": {
+        "ru": "Larisa Kolesnikova",
+        "en": "Larisa Kolesnikova"
+      },
+      "review": {
+        "ru": "Прекрасная школа. Ребенку очень нравится, ждет субботу с нетерпением. Преподаватели замечательные, живут своей работой, поэтому и детям интересно.",
+        "en": "A wonderful school. My child loves it and can't wait for Saturday. The teachers are amazing and truly live their work, which is why the kids find it so interesting."
+      }
+    },
+    {
+      "name": {
+        "ru": "Oksana Kutsenko",
+        "en": "Oksana Kutsenko"
+      },
+      "review": {
+        "ru": "Замечательная школа! Дочка ходит в эту школу уже 4 года. В школе много направлений, это не только русский язык, но и развитие речи, музыка и многое другое. Очень рекомендую школу!",
+        "en": "A wonderful school! My daughter has been going here for 4 years. It offers much more than Russian: speech development, music and a lot more. Highly recommend!"
+      }
+    },
+    {
+      "name": {
+        "ru": "Tatiana Belogubets",
+        "en": "Tatiana Belogubets"
+      },
+      "review": {
+        "ru": "Спасибо за вклад поддержания русской речи и закрепления в наших детях традиций славянских стран. Мой сын всегда с радостью посещает субботние занятия.",
+        "en": "Thank you for helping keep Russian alive in our children and for passing on the traditions of Slavic countries. My son always looks forward to the Saturday classes."
+      }
+    },
+    {
+      "name": {
+        "ru": "Алла Колядова",
+        "en": "Alla Kolyadova"
+      },
+      "review": {
+        "ru": "Спасибо, Светлана, что благодаря Вашей активности, у нас появился еще один приятный бонус! Тем более, связанный с книгами! Не сомневаемся, что Вам удастся, как обычно, пополнить библиотеку интересными экземплярами!",
+        "en": "Thank you, Svetlana! Thanks to your energy we have one more lovely bonus, and it's about books! We have no doubt you'll fill the library with great titles, as always!"
+      }
+    },
+    {
+      "name": {
+        "ru": "Jyldyz Oskoeva",
+        "en": "Jyldyz Oskoeva"
+      },
+      "review": {
+        "ru": "Дети ходят с удовольствием! Отличная школа!",
+        "en": "The kids love going! A great school!"
+      }
+    }
+  ]
+}

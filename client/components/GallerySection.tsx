@@ -3,7 +3,8 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import Section from "./Section";
 import { useI18n } from "@/i18n/LanguageContext";
-import { gallery, photoSrc, thumbSrc } from "@/content/gallery";
+import { gallery } from "@/content/gallery";
+import { GRIDS, gridClass, lastPhotoClass } from "@/lib/grid";
 
 const arrowClass = "rounded-full p-2 text-kolibri-ink hover:bg-kolibri-chip";
 
@@ -21,12 +22,16 @@ export default function GallerySection() {
   const count = gallery.length;
   const current = gallery[index];
   const step = (delta: number) => setIndex((i) => (i + delta + count) % count);
+  const lastClass = lastPhotoClass(count);
+  // Photos gone from the library are left out (client/content/gallery.ts);
+  // with none left, no heading over an empty grid.
+  if (count === 0) return null;
 
   return (
     <Section id="gallery" tone="white" title={t.gallery.heading}>
-      <ul className="grid grid-cols-2 gap-2 md:grid-cols-3 lg:grid-cols-4">
+      <ul className={gridClass(count, GRIDS.gallery)}>
         {gallery.map((photo, i) => (
-          <li key={photo.name}>
+          <li key={i} className={i === count - 1 ? lastClass : undefined}>
             <button
               ref={(el) => {
                 thumbnails.current[i] = el;
@@ -39,7 +44,7 @@ export default function GallerySection() {
               className="group block w-full overflow-hidden rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-kolibri-teal focus-visible:ring-offset-2"
             >
               <img
-                src={thumbSrc(photo)}
+                src={photo.thumb}
                 alt={photo.alt[lang]}
                 width={600}
                 height={600}
@@ -72,7 +77,7 @@ export default function GallerySection() {
           >
             <Dialog.Title className="sr-only">{t.gallery.heading}</Dialog.Title>
             <img
-              src={photoSrc(current)}
+              src={current.src}
               alt={current.alt[lang]}
               width={current.width}
               height={current.height}

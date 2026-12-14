@@ -6,6 +6,9 @@ import { school } from "@/content/school";
 
 export default function ReviewsSection() {
   const { t } = useI18n();
+  // The school may remove every review in Pages CMS. A heading over no
+  // reviews looks broken, and no menu link points here, so leave it out.
+  if (t.reviews.items.length === 0) return null;
 
   return (
     <Section
@@ -14,9 +17,12 @@ export default function ReviewsSection() {
       title={t.reviews.heading}
       intro={t.reviews.note}
     >
+      {/* Two columns from md up at any count: an odd last review takes the
+          whole row instead of sitting alone in half of it. gridClass()
+          would stack an odd number of reviews in a single column. */}
       <ul className="grid gap-4 md:grid-cols-2">
-        {t.reviews.items.map((item) => (
-          <li key={item.name} className="flex md:last:odd:col-span-2">
+        {t.reviews.items.map((item, i) => (
+          <li key={i} className="flex md:last:odd:col-span-2">
             <figure className="flex w-full flex-col gap-3 rounded-[20px] bg-white p-6">
               <span
                 aria-hidden="true"

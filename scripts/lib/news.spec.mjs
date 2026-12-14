@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   MAX_TEXT,
+  cardText,
   collapseBlankLines,
   excerpt,
   imageFileName,
@@ -161,6 +162,28 @@ describe("collapseBlankLines and shorten", () => {
     expect(shorten("коротко", 100)).toBe("коротко");
   });
 
+  it("never cuts an emoji in half at any cut position (n = 85 to 99)", () => {
+    // No space to cut at, so the cut falls at max - 1: from n = 92 to 98
+    // inside the family emoji, three people joined by U+200D (8 code units).
+    const family = "👨‍👩‍👧";
+    for (let n = 85; n <= 99; n++) {
+      const short = shorten("а".repeat(n) + family + "б".repeat(60), 100);
+      expect(short.isWellFormed()).toBe(true);
+      expect(short).not.toMatch(/\u200D…$/u);
+      // All three people or none: a cut between them shows a smaller family.
+      expect(short.includes("👨")).toBe(short.includes(family));
+    }
+    expect(shorten("а".repeat(98) + "🎄" + "б".repeat(60), 100)).toBe(
+      "а".repeat(98) + "…",
+    );
+    expect(shorten("а".repeat(55) + "🎄" + "б".repeat(60), 100)).toBe(
+      "а".repeat(55) + "🎄" + "б".repeat(42) + "…",
+    );
+    expect(excerpt("а".repeat(178) + "👍🏽" + "б".repeat(60))).toBe(
+      "а".repeat(178) + "…",
+    );
+  });
+
   it("doesn't leave a comma, dash or one-letter word before the ellipsis", () => {
     expect(shorten("Раз, два, три — четыре", 10)).toBe("Раз, два…");
     expect(shorten("Раз — два три", 10)).toBe("Раз — два…");
@@ -214,6 +237,30 @@ describe("excerpt", () => {
       expect(short.length).toBeLessThanOrEqual(max);
       expect(endsBetweenWords(LONG_TEXT, short), short).toBe(true);
     }
+  });
+});
+
+describe("cardText", () => {
+  it("drops an announcement's blank lines and cuts it to its card", () => {
+    const lines = [
+      "Первая строка.",
+      "Вторая строка.",
+      "Третья строка.",
+      "Четвёртая строка.",
+      "Пятая строка.",
+      "Шестая строка.",
+    ];
+    expect(cardText(` ${lines[0]}\n\n\n${lines[1]}\n`)).toBe(
+      `${lines[0]}\n${lines[1]}`,
+    );
+    // Five lines fill the card: the sixth is left out.
+    expect(cardText(lines.join("\n\n"))).toBe(lines.slice(0, 5).join("\n"));
+  });
+
+  it("leaves a text it has cut as it is", () => {
+    const once = cardText("слово ".repeat(100));
+    expect(once.endsWith("слово…")).toBe(true);
+    expect(cardText(once)).toBe(once);
   });
 });
 

@@ -2,15 +2,24 @@ import { ArrowRight, Facebook } from "lucide-react";
 import ExternalLink from "./ExternalLink";
 import Section from "./Section";
 import { useI18n } from "@/i18n/LanguageContext";
-import { isInLanguage, news, type NewsItem } from "@/content/news";
+import {
+  isInLanguage,
+  languageNote,
+  linkLabel,
+  news,
+  type NewsItem,
+} from "@/content/news";
 import { school } from "@/content/school";
 import { buttonClass } from "@/lib/button";
+import { GRIDS, gridClass } from "@/lib/grid";
 import type { Lang } from "@/i18n/detect";
+import type { Dictionary } from "@/i18n/translations";
 
 /**
  * The latest posts of the school's Facebook Page, imported at build time
- * (scripts/fetch-facebook-news.mjs). Without posts (e.g. no token yet) it
- * shows a short note and the Facebook button instead of empty space.
+ * (scripts/fetch-facebook-news.mjs), and the announcements from Pages CMS.
+ * Without either (e.g. no token yet) it shows a short note and the Facebook
+ * button instead of empty space.
  */
 export default function NewsSection() {
   const { t, lang } = useI18n();
@@ -23,10 +32,9 @@ export default function NewsSection() {
       timeZone: "UTC",
     },
   );
-  // Facebook posts are in Russian only; the English page says so once.
-  const languageNote = news.some((item) => !isInLanguage(item, lang))
-    ? t.news.otherLanguageNote
-    : undefined;
+  // Facebook posts are in Russian only, and an announcement may be too: the
+  // English page says so once, above the cards.
+  const note = languageNote(news, lang, t.news);
 
   const allNewsLink = (
     <ExternalLink
@@ -43,23 +51,18 @@ export default function NewsSection() {
       id="news"
       tone="cream"
       title={t.news.heading}
-      intro={languageNote}
+      intro={note}
       action={news.length > 0 ? allNewsLink : undefined}
     >
       {news.length > 0 ? (
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {news.map((item) => (
-            <li
-              key={
-                item.link ?? `${item.date} ${item.title?.ru ?? item.title?.en}`
-              }
-              className="flex"
-            >
+        <ul className={gridClass(news.length, GRIDS.news)}>
+          {news.map((item, i) => (
+            <li key={i} className="flex">
               <NewsCard
                 item={item}
                 lang={lang}
                 date={dateFormat.format(new Date(item.date))}
-                readMore={t.news.readMore}
+                texts={t.news}
               />
             </li>
           ))}
@@ -85,12 +88,12 @@ function NewsCard({
   item,
   lang,
   date,
-  readMore,
+  texts,
 }: {
   item: NewsItem;
   lang: Lang;
   date: string;
-  readMore: string;
+  texts: Dictionary["news"];
 }) {
   const textLang: Lang = isInLanguage(item, lang) ? lang : "ru";
   const title = item.title?.[textLang];
@@ -134,7 +137,7 @@ function NewsCard({
             href={item.link}
             className="mt-auto inline-flex min-h-[44px] items-center gap-1 pt-2 text-sm font-bold text-kolibri-teal no-underline hover:underline"
           >
-            {readMore}
+            {linkLabel(item.link, texts)}
             <ArrowRight aria-hidden="true" className="h-4 w-4" />
           </ExternalLink>
         )}

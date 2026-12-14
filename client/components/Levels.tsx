@@ -1,10 +1,7 @@
 import Section from "./Section";
 import { useI18n } from "@/i18n/LanguageContext";
-import type { LevelId } from "@/i18n/translations";
+import { GRIDS, gridClass } from "@/lib/grid";
 import { cn } from "@/lib/utils";
-
-// In teaching order.
-const LEVELS: LevelId[] = ["first", "speak", "masters", "rfl"];
 
 /** An ordered list, so screen readers announce the sequence. */
 export default function Levels() {
@@ -12,22 +9,22 @@ export default function Levels() {
 
   return (
     <Section id="levels" tone="cream" title={t.levels.heading}>
-      <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {LEVELS.map((id) => {
-          const level = t.levels.items[id];
-          const isForeignLanguage = id === "rfl";
+      <ol className={gridClass(t.levels.items.length, GRIDS.levels)}>
+        {t.levels.items.map((level, i) => {
+          const isTeal = level.tone === "teal";
           return (
             <li
-              key={id}
+              key={i}
               className="flex flex-col gap-2.5 rounded-[20px] border border-kolibri-line bg-white p-[22px]"
             >
               <span
                 aria-hidden="true"
                 className={cn(
                   "flex h-9 w-9 items-center justify-center rounded-full font-display font-black",
-                  isForeignLanguage
-                    ? "bg-kolibri-teal-badge text-xs text-kolibri-teal-dark"
-                    : "bg-kolibri-orange",
+                  isTeal ? "bg-kolibri-teal-badge" : "bg-kolibri-orange",
+                  // "РКИ" and "RFL" fit the circle only in smaller letters.
+                  [...level.badge].length > 2 && "text-xs",
+                  isTeal && "text-kolibri-teal-dark",
                 )}
               >
                 {level.badge}

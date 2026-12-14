@@ -1,0 +1,88 @@
+{
+  "items": [
+    {
+      "photo": "/photos/concert-stage.webp",
+      "alt": {
+        "ru": "Ученики «Колибри» на сцене во время школьного концерта",
+        "en": "Kolibri students on stage at a school concert"
+      }
+    },
+    {
+      "photo": "/photos/reading-corner.webp",
+      "alt": {
+        "ru": "Уютный осенний уголок для чтения: ребята с книгами",
+        "en": "A cozy autumn reading corner with children and books"
+      }
+    },
+    {
+      "photo": "/photos/detectives.webp",
+      "alt": {
+        "ru": "Юные сыщики из «Детективного агентства» с лупой и портфелем",
+        "en": "Young sleuths from the Detective Agency club with a magnifying glass"
+      }
+    },
+    {
+      "photo": "/photos/cooking-class.webp",
+      "alt": {
+        "ru": "Кулинарный мастер-класс: ученики лепят пельмени вместе с преподавателем",
+        "en": "Cooking class: students making dumplings with their teacher"
+      }
+    },
+    {
+      "photo": "/photos/lesson.webp",
+      "alt": {
+        "ru": "Занятие за партой: ученица и преподаватель",
+        "en": "A lesson at the desk: a student and her teacher"
+      }
+    },
+    {
+      "photo": "/photos/young-actors.webp",
+      "alt": {
+        "ru": "Юные артисты в театральных костюмах после спектакля",
+        "en": "Young actors in costume after a performance"
+      }
+    },
+    {
+      "photo": "/photos/school-play.webp",
+      "alt": {
+        "ru": "Сцена из школьного спектакля",
+        "en": "A scene from a school play"
+      }
+    },
+    {
+      "photo": "/photos/holiday-costumes.webp",
+      "alt": {
+        "ru": "Малыши в костюмах ёлочек и зверят перед праздником",
+        "en": "Little ones dressed as Christmas trees and animals before a holiday party"
+      }
+    },
+    {
+      "photo": "/photos/class-presentation.webp",
+      "alt": {
+        "ru": "Ученики выступают перед классом",
+        "en": "Students speaking in front of the class"
+      }
+    },
+    {
+      "photo": "/photos/play-on-stage.webp",
+      "alt": {
+        "ru": "Преподаватель и дети на сцене во время спектакля",
+        "en": "A teacher and children on stage during a play"
+      }
+    },
+    {
+      "photo": "/photos/teacher-hug.webp",
+      "alt": {
+        "ru": "Ученицы обнимают преподавателя",
+        "en": "Students hugging their teacher"
+      }
+    },
+    {
+      "photo": "/photos/dumplings.webp",
+      "alt": {
+        "ru": "Ученица с тарелкой пельменей на кулинарном мастер-классе",
+        "en": "A student holding a plate of dumplings at the cooking class"
+      }
+    }
+  ]
+}

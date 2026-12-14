@@ -10,7 +10,7 @@ const linkClass =
 
 /**
  * Slim dark footer: copyright, links to the school's social pages
- * (Instagram appears once a real account is set in content/school.ts) and a
+ * (Instagram appears once a real account is set in content/site.json) and a
  * "Report a website problem" link that opens a GitHub issue for the developer.
  */
 export default function Footer() {

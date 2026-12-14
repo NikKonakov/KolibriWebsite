@@ -1,9 +1,10 @@
 /**
- * First build step: saves the latest posts of the school's Facebook Page to
- * client/content/news.generated.json and their photos to public/news/fb/, so
- * the News section is part of the prerendered HTML and needs no Facebook
- * widget. Needs FB_PAGE_TOKEN (README, "Facebook news"); without it, or when
- * Facebook fails, the build still succeeds, without news.
+ * Build step after the content check and the photos: saves the latest posts
+ * of the school's Facebook Page to client/content/news.generated.json and
+ * their photos to public/news/fb/, so the News section is part of the
+ * prerendered HTML and needs no Facebook widget. Needs FB_PAGE_TOKEN (README,
+ * "Facebook news"); without it, or when Facebook fails, the build still
+ * succeeds, without news.
  *
  * The token travels in a request header, never in a URL or a log line. Every
  * request has a timeout, so a slow Facebook can't hang the build. Photos must

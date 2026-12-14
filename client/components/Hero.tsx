@@ -5,28 +5,25 @@ import {
   MapPin,
   Phone,
   Users,
-  type LucideIcon,
 } from "lucide-react";
 import { useI18n } from "@/i18n/LanguageContext";
+import { hero } from "@/content/editable";
+import { photoFile } from "@/content/photos";
 import { school } from "@/content/school";
 import { buttonClass } from "@/lib/button";
 
-// Also in the gallery.
-const HERO_PHOTO = {
-  src: "/gallery/concert-stage.webp",
-  width: 1024,
-  height: 626,
-};
+const HERO_PHOTO = photoFile(hero.photo);
 
 /** First screen, with the page's only <h1>. */
 export default function Hero() {
   const { t } = useI18n();
   const f = t.hero.facts;
-  const facts: { Icon: LucideIcon; value: string; label: string }[] = [
-    { Icon: CalendarDays, ...f.schedule },
-    { Icon: Users, ...f.ages },
-    { Icon: Layers, ...f.levels },
-    { Icon: MapPin, value: f.area, label: school.address.street },
+  // Keyed by id: two facts may get the same text in Pages CMS.
+  const facts = [
+    { id: "schedule", Icon: CalendarDays, ...f.schedule },
+    { id: "ages", Icon: Users, ...f.ages },
+    { id: "levels", Icon: Layers, ...f.levels },
+    { id: "area", Icon: MapPin, value: f.area, label: school.address.street },
   ];
 
   return (
@@ -70,11 +67,8 @@ export default function Hero() {
       </div>
 
       <ul className="mx-auto mt-10 grid max-w-[1120px] grid-cols-2 gap-3 lg:grid-cols-4">
-        {facts.map(({ Icon, value, label }) => (
-          <li
-            key={value}
-            className="flex flex-col gap-1 rounded-2xl bg-white p-4"
-          >
+        {facts.map(({ id, Icon, value, label }) => (
+          <li key={id} className="flex flex-col gap-1 rounded-2xl bg-white p-4">
             <Icon
               aria-hidden="true"
               className="h-[22px] w-[22px] text-kolibri-teal-icon"
