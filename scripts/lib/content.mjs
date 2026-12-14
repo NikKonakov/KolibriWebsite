@@ -393,8 +393,11 @@ function check(value, rule, at, ctx) {
         }
         return;
       }
+      // Trimmed like the page trims it (siteFacts, news.ts): the form lets a
+      // pasted link keep a no-break space or BOM around it, which new URL()
+      // would reject while the page shows a working link.
       try {
-        if (new URL(value).protocol !== "https:") {
+        if (new URL(value.trim()).protocol !== "https:") {
           fail(
             "does not start with https://; copy the link from the browser's address bar",
           );

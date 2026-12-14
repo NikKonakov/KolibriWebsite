@@ -207,6 +207,14 @@ describe("validateContent", () => {
     ]);
   });
 
+  it("accepts a link with the spaces a paste can bring around it", () => {
+    const { errors } = checkWith((f) => {
+      f["site.json"].links.facebook = " https://www.facebook.com/example ";
+      f["site.json"].links.google = "﻿https://maps.example.com/school";
+    });
+    expect(errors).toEqual([]);
+  });
+
   it("takes a phone number as people write it, with the country code", () => {
     const valid = ["+1 (403) 614-0284", "+14036140284", "+7 912 345-67-89"];
     const invalid = [
